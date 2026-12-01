@@ -1,2 +1,6 @@
 # opap-releases
-Public APK releases mirror for opap Android apps (powers automatic in-app updates while keeping source code private)
+
+المستودع العام لإصدارات ملفات الـ APK الخاصة بمنظومة **`opap`** (لتشغيل التحديث التلقائي داخل التطبيقات بدون تسجيل دخول بينما يبقى مستودع الأكواد `opap` خاصاً).
+
+## التطبيقات المتوفرة
+- **`musicop`** (`musicop-v*`) — مشغّل صوتيات ودروس بتصميم Material 3 Expressive، تصفح جذري للمجلدات، تضخيم 300%، تكرار A-B، قاطع صوتيات، إشارات مرجعية، وقوائم متعددة.
