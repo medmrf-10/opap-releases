@@ -391,6 +391,15 @@
   };
 
   const loadReleases = async () => {
+    const merged = [];
+    const mergeAndRender = (list) => {
+      if (!Array.isArray(list) || !list.length) return;
+      merged.push(...list);
+      const parsed = parseReleases(merged);
+      localStorage.setItem(CACHE_KEY, JSON.stringify(merged));
+      renderApps(parsed);
+    };
+
     const cachedRaw = localStorage.getItem(CACHE_KEY);
     if (cachedRaw) {
       try {
@@ -401,18 +410,26 @@
       } catch (_) {}
     }
 
+    // 1. Primary instant source: static releases.json served from GitHub Pages CDN (zero lag, zero rate limit)
+    try {
+      const localRes = await fetch(`./releases.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (localRes.ok) {
+        const localData = await localRes.json();
+        mergeAndRender(localData);
+      }
+    } catch (_) {}
+
+    // 2. Secondary live merge: GitHub Releases API for any brand-new release
     try {
       const res = await fetch(REPO_API, {
         headers: { Accept: 'application/vnd.github+json' }
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      if (Array.isArray(data)) {
-        localStorage.setItem(CACHE_KEY, JSON.stringify(data));
-        renderApps(parseReleases(data));
+      if (res.ok) {
+        const data = await res.json();
+        mergeAndRender(data);
       }
     } catch (_) {
-      if (!cachedRaw) {
+      if (!merged.length && !cachedRaw) {
         renderApps({});
       }
     }

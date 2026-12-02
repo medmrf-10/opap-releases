@@ -1,4 +1,4 @@
-const CACHE_NAME = 'opap-store-v2';
+const CACHE_NAME = 'opap-store-v3';
 const APP_SHELL = [
   './',
   './index.html',
@@ -51,7 +51,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (url.hostname === 'api.github.com') {
+  if (url.hostname === 'api.github.com' || url.pathname.endsWith('/releases.json')) {
     event.respondWith(
       fetch(request)
         .then((res) => {
