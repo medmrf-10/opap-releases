@@ -19,4 +19,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           body_path: staging/RELEASE_NOTES.md
-          files: staging/*.apk
+          files: |
+            staging/*.apk
+            staging/*.opap-patch
