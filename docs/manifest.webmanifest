@@ -1,35 +1,62 @@
 {
-  "id": "/opap-releases/",
-  "name": "متجر opap — التطبيقات المفتوحة",
+  "id": "https://medmrf-10.github.io/opap-releases/",
+  "name": "متجر opap",
   "short_name": "متجر opap",
   "description": "متجر تطبيقات أندرويد مفتوحة المصدر وسريعة بدون إعلانات مع تحديثات تلقائية خفيفة.",
-  "start_url": "/opap-releases/",
-  "scope": "/opap-releases/",
+  "start_url": "https://medmrf-10.github.io/opap-releases/?source=pwa",
+  "scope": "https://medmrf-10.github.io/opap-releases/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
   "dir": "rtl",
   "lang": "ar",
   "theme_color": "#0F766E",
   "background_color": "#0E1418",
+  "prefer_related_applications": false,
+  "launch_handler": {
+    "client_mode": ["focus-existing", "auto"]
+  },
   "categories": ["utilities", "productivity", "multimedia"],
   "icons": [
     {
-      "src": "icons/icon-192.png",
+      "src": "https://medmrf-10.github.io/opap-releases/icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "https://medmrf-10.github.io/opap-releases/icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "https://medmrf-10.github.io/opap-releases/icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-maskable-512.png",
+      "src": "https://medmrf-10.github.io/opap-releases/icons/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "https://medmrf-10.github.io/opap-releases/screenshots/store-mobile.png",
+      "sizes": "540x960",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "واجهة متجر opap على الهاتف"
+    },
+    {
+      "src": "https://medmrf-10.github.io/opap-releases/screenshots/store-desktop.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "واجهة متجر opap على الشاشات الكبيرة"
     }
   ]
 }

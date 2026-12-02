@@ -41,7 +41,6 @@
     }
   };
 
-  let deferredPrompt = null;
   const isStandalone = () =>
     window.matchMedia('(display-mode: standalone)').matches ||
     window.navigator.standalone === true;
@@ -71,7 +70,7 @@
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
   };
 
   // Share Store button
@@ -79,7 +78,7 @@
     const shareData = {
       title: 'متجر opap — التطبيقات المفتوحة',
       text: 'حمّل تطبيقات opap المفتوحة والسريعة لأندرويد (الصوتيات، الفيديو، معرض الصور):',
-      url: window.location.href
+      url: 'https://medmrf-10.github.io/opap-releases/'
     };
     if (navigator.share) {
       try {
@@ -88,20 +87,14 @@
       } catch (_) {}
     }
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText('https://medmrf-10.github.io/opap-releases/');
       showToast('تم نسخ رابط المتجر للمشاركة');
     } catch (_) {
-      showToast(window.location.href);
+      showToast('https://medmrf-10.github.io/opap-releases/');
     }
   });
 
-  // PWA Service Worker + Immediate Entry Install Prompt
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
-  }
-
+  // True WebAPK Native Install Flow (uses window.__opapDeferredPrompt captured in <head>)
   const installSheet = document.getElementById('install-sheet');
   const installGuide = document.getElementById('install-guide');
   const headerInstallBtn = document.getElementById('header-install-btn');
@@ -109,6 +102,7 @@
   const sheetDismissBtn = document.getElementById('sheet-dismiss-btn');
 
   const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+  let pendingUserInstallClick = false;
 
   const openInstallSheet = () => {
     if (isStandalone() || !installSheet) return;
@@ -122,56 +116,101 @@
     if (rememberDismiss) sessionStorage.setItem('opap_install_dismissed', '1');
   };
 
-  const triggerInstallFlow = async () => {
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      try {
-        const choice = await deferredPrompt.userChoice;
-        if (choice && choice.outcome === 'accepted') {
-          showToast('جارٍ تثبيت متجر opap على جهازك...');
-          closeInstallSheet(true);
-          if (headerInstallBtn) headerInstallBtn.classList.add('hidden');
-        }
-      } catch (_) {}
-      deferredPrompt = null;
+  const fireNativeWebApkInstall = async () => {
+    const promptEvent = window.__opapDeferredPrompt;
+    if (!promptEvent) return false;
+    window.__opapDeferredPrompt = null;
+    pendingUserInstallClick = false;
+    if (installGuide) installGuide.classList.remove('open');
+
+    promptEvent.prompt();
+    try {
+      const choice = await promptEvent.userChoice;
+      if (choice && choice.outcome === 'accepted') {
+        showToast('جارٍ تثبيت تطبيق متجر opap (WebAPK)...');
+        closeInstallSheet(true);
+        if (headerInstallBtn) headerInstallBtn.classList.add('hidden');
+      }
+    } catch (_) {}
+    return true;
+  };
+
+  const onInstallReady = () => {
+    if (isStandalone()) return;
+    if (headerInstallBtn) headerInstallBtn.classList.remove('hidden');
+    if (sheetInstallBtn) sheetInstallBtn.textContent = 'تثبيت التطبيق الآن';
+    if (installGuide) installGuide.classList.remove('open');
+
+    if (pendingUserInstallClick) {
+      fireNativeWebApkInstall();
       return;
     }
 
-    if (installGuide) {
-      installGuide.innerHTML = isIOS()
-        ? 'لتثبيت المتجر على iOS: اضغط زر <strong>المشاركة</strong> أسفل Safari ثم اختر <strong>إضافة إلى الشاشة الرئيسية</strong>.'
-        : 'لتثبيت المتجر من Chrome: اضغط قائمة المتصفح <strong>⋮</strong> في الأعلى ثم اختر <strong>تثبيت التطبيق</strong> أو <strong>الإضافة إلى الشاشة الرئيسية</strong>.';
-      installGuide.classList.add('open');
+    if (!sessionStorage.getItem('opap_install_dismissed')) {
       openInstallSheet();
     }
   };
 
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    if (headerInstallBtn) headerInstallBtn.classList.remove('hidden');
-    if (!sessionStorage.getItem('opap_install_dismissed')) {
-      openInstallSheet();
+  window.addEventListener('opap-install-ready', onInstallReady);
+
+  // If Chrome already fired beforeinstallprompt before defer script executed, show immediately!
+  if (window.__opapDeferredPrompt) {
+    onInstallReady();
+  }
+
+  const triggerInstallFlow = async () => {
+    if (await fireNativeWebApkInstall()) return;
+
+    // On iOS Safari, WebAPK doesn't exist — show Safari instructions
+    if (isIOS()) {
+      if (installGuide) {
+        installGuide.innerHTML = 'على iPhone/iPad: اضغط زر <strong>المشاركة</strong> أسفل Safari ثم اختر <strong>إضافة إلى الشاشة الرئيسية</strong>.';
+        installGuide.classList.add('open');
+        openInstallSheet();
+      }
+      return;
     }
-  });
+
+    // On Chrome Android: if SW just registered, wait briefly for beforeinstallprompt to fire,
+    // or guide to Chrome's native "تثبيت التطبيق" (Install app) — NEVER "shortcut"!
+    pendingUserInstallClick = true;
+    if (sheetInstallBtn) sheetInstallBtn.textContent = 'جارٍ تجهيز التثبيت…';
+    setTimeout(() => {
+      if (!pendingUserInstallClick) return;
+      pendingUserInstallClick = false;
+      if (sheetInstallBtn) sheetInstallBtn.textContent = 'تثبيت التطبيق';
+      if (installGuide) {
+        installGuide.innerHTML =
+          'اضغط قائمة <strong>Chrome (⋮)</strong> في الأعلى ثم اختر <strong>تثبيت التطبيق (Install app)</strong>. إذا كنت قد ثبّت اختصاراً سابقاً، احذفه ثم حدّث الصفحة مرة واحدة ليظهر خيار <strong>تثبيت التطبيق</strong> الكامل بدون شعار المتصفح.';
+        installGuide.classList.add('open');
+        openInstallSheet();
+      }
+    }, 1800);
+  };
 
   window.addEventListener('appinstalled', () => {
-    deferredPrompt = null;
+    window.__opapDeferredPrompt = null;
+    pendingUserInstallClick = false;
     closeInstallSheet(true);
     if (headerInstallBtn) headerInstallBtn.classList.add('hidden');
-    showToast('تم تثبيت متجر opap بنجاح!');
+    showToast('تم تثبيت تطبيق متجر opap بنجاح!');
   });
 
   headerInstallBtn?.addEventListener('click', triggerInstallFlow);
   sheetInstallBtn?.addEventListener('click', triggerInstallFlow);
   sheetDismissBtn?.addEventListener('click', () => closeInstallSheet(true));
 
-  // Suggest install immediately upon entering the page (if not already installed as PWA)
+  // If running in browser (not standalone), keep header install button visible after SW settles
   if (!isStandalone()) {
-    if (headerInstallBtn) headerInstallBtn.classList.remove('hidden');
-    if (!sessionStorage.getItem('opap_install_dismissed')) {
-      setTimeout(() => openInstallSheet(), 450);
-    }
+    setTimeout(() => {
+      if (!isStandalone() && headerInstallBtn) {
+        headerInstallBtn.classList.remove('hidden');
+      }
+      // On iOS where beforeinstallprompt never fires, still offer sheet on entry
+      if (isIOS() && !sessionStorage.getItem('opap_install_dismissed')) {
+        openInstallSheet();
+      }
+    }, 1200);
   }
 
   // SemVer comparison
@@ -247,6 +286,9 @@
     }
     return latestByApp;
   };
+
+  const escapeHtml = (str) =>
+    str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
   const renderApps = (latestByApp) => {
     const grid = document.getElementById('apps-grid');
@@ -347,9 +389,6 @@
       statusEl.textContent = `${publishedCount} تطبيقات متاحة للتنزيل الآن`;
     }
   };
-
-  const escapeHtml = (str) =>
-    str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
   const loadReleases = async () => {
     const cachedRaw = localStorage.getItem(CACHE_KEY);
