@@ -1,0 +1,383 @@
+(() => {
+  const REPO_API = 'https://api.github.com/repos/medmrf-10/opap-releases/releases?per_page=30';
+  const CACHE_KEY = 'opap_store_releases_cache_v1';
+
+  const APP_CATALOG = {
+    musicop: {
+      order: 1,
+      title: 'مشغّل الصوتيات',
+      code: 'musicop',
+      subtitle: 'تصفح المجلدات الشامل، تقوية الصوت 300%، قص وإشارات مرجعية',
+      icon: 'icons/musicop.png',
+      features: [
+        'تصفح هرمي فوري من وحدة التخزين الداخلية مع إبراز مجلدات الصوت',
+        'دمج تقوية الصوت 300% مباشرة في أزرار رفع الصوت الفيزيائية',
+        'قص مقاطع، إشارات مرجعية، تعدد القوائم، وتحديثات دلتا خفيفة'
+      ]
+    },
+    videoop: {
+      order: 2,
+      title: 'مشغّل الفيديو',
+      code: 'videoop',
+      subtitle: 'مشغّل فيديو سريع بتصميم موحّد مع تقوية 300% وإيماءات احترافية',
+      icon: 'icons/videoop.svg',
+      features: [
+        'توأم بصري لـ musicop بنفس الترتيب وإبراز المجلدات بدون تمرير أفقي',
+        'دمج Boost 300% بأزرار الهاتف + تحكم فوري بالسرعة والسطوع وتكرار A-B',
+        'إقلاع فوري للفيديو (500ms) وتشغيل بالخلفية وصورة داخل صورة'
+      ]
+    },
+    galleryop: {
+      order: 3,
+      title: 'معرض الصور',
+      code: 'galleryop',
+      subtitle: 'معرض صور سريع وخاص — طمس فوري، مشاركة بدون EXIF وتنظيف المكررات',
+      icon: 'icons/galleryop.svg',
+      features: [
+        'تصفح المجلدات الموحد + وضع «صور فقط» افتراضياً مع تبديل فوري',
+        'مشاركة آمنة تحذف الموقع وبيانات EXIF تلقائياً + أداة طمس وفسيفساء سريعة',
+        'تنظيف المكررات ومقارنة الصور جنباً إلى جنب + مجلد مؤمّن بالبصمة'
+      ]
+    }
+  };
+
+  let deferredPrompt = null;
+  const isStandalone = () =>
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+
+  // Theme initialization
+  const root = document.documentElement;
+  const savedTheme = localStorage.getItem('opap_theme');
+  const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const setTheme = (mode) => {
+    root.setAttribute('data-theme', mode);
+    localStorage.setItem('opap_theme', mode);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', mode === 'dark' ? '#0c1215' : '#0f766e');
+  };
+  setTheme(savedTheme || (systemDark ? 'dark' : 'light'));
+
+  document.getElementById('theme-toggle')?.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+  });
+
+  // Toast helper
+  let toastTimer = null;
+  const showToast = (msg) => {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  };
+
+  // Share Store button
+  document.getElementById('share-store')?.addEventListener('click', async () => {
+    const shareData = {
+      title: 'متجر opap — التطبيقات المفتوحة',
+      text: 'حمّل تطبيقات opap المفتوحة والسريعة لأندرويد (الصوتيات، الفيديو، معرض الصور):',
+      url: window.location.href
+    };
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch (_) {}
+    }
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      showToast('تم نسخ رابط المتجر للمشاركة');
+    } catch (_) {
+      showToast(window.location.href);
+    }
+  });
+
+  // PWA Service Worker + Immediate Entry Install Prompt
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  const installSheet = document.getElementById('install-sheet');
+  const installGuide = document.getElementById('install-guide');
+  const headerInstallBtn = document.getElementById('header-install-btn');
+  const sheetInstallBtn = document.getElementById('sheet-install-btn');
+  const sheetDismissBtn = document.getElementById('sheet-dismiss-btn');
+
+  const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+  const openInstallSheet = () => {
+    if (isStandalone() || !installSheet) return;
+    installSheet.classList.add('visible');
+    if (headerInstallBtn) headerInstallBtn.classList.remove('hidden');
+  };
+
+  const closeInstallSheet = (rememberDismiss = false) => {
+    if (!installSheet) return;
+    installSheet.classList.remove('visible');
+    if (rememberDismiss) sessionStorage.setItem('opap_install_dismissed', '1');
+  };
+
+  const triggerInstallFlow = async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      try {
+        const choice = await deferredPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          showToast('جارٍ تثبيت متجر opap على جهازك...');
+          closeInstallSheet(true);
+          if (headerInstallBtn) headerInstallBtn.classList.add('hidden');
+        }
+      } catch (_) {}
+      deferredPrompt = null;
+      return;
+    }
+
+    if (installGuide) {
+      installGuide.innerHTML = isIOS()
+        ? 'لتثبيت المتجر على iOS: اضغط زر <strong>المشاركة</strong> أسفل Safari ثم اختر <strong>إضافة إلى الشاشة الرئيسية</strong>.'
+        : 'لتثبيت المتجر من Chrome: اضغط قائمة المتصفح <strong>⋮</strong> في الأعلى ثم اختر <strong>تثبيت التطبيق</strong> أو <strong>الإضافة إلى الشاشة الرئيسية</strong>.';
+      installGuide.classList.add('open');
+      openInstallSheet();
+    }
+  };
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (headerInstallBtn) headerInstallBtn.classList.remove('hidden');
+    if (!sessionStorage.getItem('opap_install_dismissed')) {
+      openInstallSheet();
+    }
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+    closeInstallSheet(true);
+    if (headerInstallBtn) headerInstallBtn.classList.add('hidden');
+    showToast('تم تثبيت متجر opap بنجاح!');
+  });
+
+  headerInstallBtn?.addEventListener('click', triggerInstallFlow);
+  sheetInstallBtn?.addEventListener('click', triggerInstallFlow);
+  sheetDismissBtn?.addEventListener('click', () => closeInstallSheet(true));
+
+  // Suggest install immediately upon entering the page (if not already installed as PWA)
+  if (!isStandalone()) {
+    if (headerInstallBtn) headerInstallBtn.classList.remove('hidden');
+    if (!sessionStorage.getItem('opap_install_dismissed')) {
+      setTimeout(() => openInstallSheet(), 450);
+    }
+  }
+
+  // SemVer comparison
+  const compareSemVer = (a, b) => {
+    const pa = String(a).replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
+    const pb = String(b).replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
+    for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+      const diff = (pa[i] || 0) - (pb[i] || 0);
+      if (diff !== 0) return diff;
+    }
+    return 0;
+  };
+
+  const formatSize = (bytes) => {
+    if (!bytes || bytes <= 0) return '';
+    if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  };
+
+  const formatDateAr = (iso) => {
+    if (!iso) return '';
+    try {
+      return new Intl.DateTimeFormat('ar', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      }).format(new Date(iso));
+    } catch (_) {
+      return iso.slice(0, 10);
+    }
+  };
+
+  const cleanMarkdown = (body) => {
+    if (!body) return '';
+    return body
+      .replace(/^#+\s*/gm, '')
+      .replace(/\*\*(.*?)\*\*/g, '$1')
+      .replace(/`([^`]+)`/g, '$1')
+      .trim();
+  };
+
+  const parseReleases = (releases) => {
+    const latestByApp = {};
+    for (const rel of releases) {
+      if (rel.draft) continue;
+      const tag = rel.tag_name || '';
+      const match = tag.match(/^([a-z0-9_-]+)-v([0-9]+\.[0-9]+\.[0-9]+.*)$/i);
+      if (!match) continue;
+      const appKey = match[1].toLowerCase();
+      const version = match[2];
+
+      const prev = latestByApp[appKey];
+      if (!prev || compareSemVer(version, prev.version) > 0) {
+        const assets = Array.isArray(rel.assets) ? rel.assets : [];
+        const arm64 = assets.find((a) => /arm64.*\.apk$/i.test(a.name));
+        const universal = assets.find((a) => /universal.*\.apk$/i.test(a.name));
+        const anyApk = assets.find((a) => /\.apk$/i.test(a.name));
+        const deltaPatch = assets.find((a) => /arm64.*\.opap-patch$/i.test(a.name)) ||
+          assets.find((a) => /\.opap-patch$/i.test(a.name));
+
+        latestByApp[appKey] = {
+          appKey,
+          version,
+          tag,
+          publishedAt: rel.published_at,
+          htmlUrl: rel.html_url,
+          body: rel.body || '',
+          primaryApk: arm64 || universal || anyApk || null,
+          universalApk: universal && arm64 ? universal : null,
+          deltaPatch
+        };
+      }
+    }
+    return latestByApp;
+  };
+
+  const renderApps = (latestByApp) => {
+    const grid = document.getElementById('apps-grid');
+    if (!grid) return;
+
+    const allKeys = Array.from(new Set([...Object.keys(APP_CATALOG), ...Object.keys(latestByApp)]));
+    allKeys.sort((a, b) => {
+      const oa = APP_CATALOG[a]?.order ?? 99;
+      const ob = APP_CATALOG[b]?.order ?? 99;
+      return oa - ob || a.localeCompare(b);
+    });
+
+    grid.innerHTML = '';
+    let publishedCount = 0;
+
+    for (const key of allKeys) {
+      const meta = APP_CATALOG[key] || {
+        title: key,
+        code: key,
+        subtitle: 'تطبيق مفتوح المصدر من منظومة opap',
+        icon: 'icons/icon-192.png',
+        features: ['تحديث تلقائي مباشر من opap-releases']
+      };
+      const rel = latestByApp[key];
+      const card = document.createElement('article');
+      card.className = rel ? 'app-card' : 'app-card card-coming-soon';
+
+      if (rel) publishedCount++;
+
+      const featuresHtml = meta.features.map((f) => `<li>${f}</li>`).join('');
+
+      let downloadHtml = '';
+      if (rel && rel.primaryApk) {
+        const primarySize = formatSize(rel.primaryApk.size);
+        const primaryLabel = /arm64/i.test(rel.primaryApk.name)
+          ? 'تحميل للهواتف الحديثة (arm64)'
+          : 'تحميل التطبيق (APK)';
+
+        const universalPart = rel.universalApk
+          ? `<a class="link-secondary" href="${rel.universalApk.browser_download_url}" download>النسخة الشاملة (${formatSize(rel.universalApk.size)})</a>`
+          : `<a class="link-secondary" href="${rel.htmlUrl}" target="_blank" rel="noopener">صفحة الإصدار</a>`;
+
+        const deltaPart = rel.deltaPatch
+          ? `<div class="delta-note">يدعم التحديث التلقائي الخفيف داخل التطبيق (${formatSize(rel.deltaPatch.size)} دلتا)</div>`
+          : '';
+
+        const notesText = cleanMarkdown(rel.body);
+        const notesPart = notesText
+          ? `<details class="release-details">
+               <summary><span>ما الجديد في v${rel.version}</span><span>عرض التفاصيل ▾</span></summary>
+               <div class="release-notes">${escapeHtml(notesText)}</div>
+               ${deltaPart}
+             </details>`
+          : deltaPart;
+
+        downloadHtml = `
+          <div class="download-stack">
+            <a class="btn-primary" href="${rel.primaryApk.browser_download_url}" download>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>${primaryLabel}</span>
+              ${primarySize ? `<span class="size-label">${primarySize}</span>` : ''}
+            </a>
+            <div class="secondary-row">
+              <span>${formatDateAr(rel.publishedAt)}</span>
+              ${universalPart}
+            </div>
+          </div>
+          ${notesPart}
+        `;
+      } else {
+        downloadHtml = `
+          <div class="download-stack">
+            <div class="btn-disabled">قيد التحضير والنشر قريباً…</div>
+          </div>
+        `;
+      }
+
+      card.innerHTML = `
+        <div class="app-head">
+          <img class="app-icon" src="${meta.icon}" alt="${meta.title}" loading="lazy" />
+          <div class="app-title-wrap">
+            <div class="app-name-row">
+              <h2 class="app-name">${meta.title}</h2>
+              <span class="version-tag">${rel ? `v${rel.version}` : meta.code}</span>
+            </div>
+            <p class="app-subtitle">${meta.subtitle}</p>
+          </div>
+        </div>
+        <ul class="app-features">${featuresHtml}</ul>
+        ${downloadHtml}
+      `;
+
+      grid.appendChild(card);
+    }
+
+    const statusEl = document.getElementById('refresh-status');
+    if (statusEl) {
+      statusEl.textContent = `${publishedCount} تطبيقات متاحة للتنزيل الآن`;
+    }
+  };
+
+  const escapeHtml = (str) =>
+    str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  const loadReleases = async () => {
+    const cachedRaw = localStorage.getItem(CACHE_KEY);
+    if (cachedRaw) {
+      try {
+        const cached = JSON.parse(cachedRaw);
+        if (Array.isArray(cached) && cached.length) {
+          renderApps(parseReleases(cached));
+        }
+      } catch (_) {}
+    }
+
+    try {
+      const res = await fetch(REPO_API, {
+        headers: { Accept: 'application/vnd.github+json' }
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (Array.isArray(data)) {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+        renderApps(parseReleases(data));
+      }
+    } catch (_) {
+      if (!cachedRaw) {
+        renderApps({});
+      }
+    }
+  };
+
+  loadReleases();
+})();
