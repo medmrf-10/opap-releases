@@ -31,7 +31,7 @@
       order: 5,
       title: 'قارئ النصوص',
       icon: 'icons/markop.svg',
-      glow: 'rgba(51, 65, 85, 0.28)'
+      glow: 'rgba(234, 88, 12, 0.28)'
     },
     filesop: {
       order: 6,
@@ -45,12 +45,14 @@
     `${navigator.platform || ''} ${navigator.userAgent || ''}`
   );
   let lastParsedReleases = null;
+  let lastRenderedSignature = '';
+  const activeDownloadLocks = new Map();
 
   if (navigator.userAgentData?.getHighEntropyValues) {
     navigator.userAgentData
       .getHighEntropyValues(['architecture', 'bitness'])
       .then((ua) => {
-        if (ua.bitness === '32') {
+        if (ua.bitness === '32' && !is32BitDevice) {
           is32BitDevice = true;
           if (lastParsedReleases) renderApps(lastParsedReleases);
         }
@@ -62,32 +64,38 @@
     window.matchMedia('(display-mode: standalone)').matches ||
     window.navigator.standalone === true;
 
-  // Theme initialization
+  // Theme initialization with accessible label sync
   const root = document.documentElement;
+  const themeBtn = document.getElementById('theme-toggle');
   const savedTheme = localStorage.getItem('opap_theme');
   const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
   const setTheme = (mode) => {
     root.setAttribute('data-theme', mode);
     localStorage.setItem('opap_theme', mode);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', mode === 'dark' ? '#090f12' : '#0f766e');
+    if (meta) meta.setAttribute('content', mode === 'dark' ? '#090f12' : '#edf2f1');
+    if (themeBtn) {
+      const label = mode === 'dark' ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الداكن';
+      themeBtn.setAttribute('aria-label', label);
+      themeBtn.setAttribute('title', label);
+    }
   };
   setTheme(savedTheme || (systemDark ? 'dark' : 'light'));
 
-  document.getElementById('theme-toggle')?.addEventListener('click', () => {
+  themeBtn?.addEventListener('click', () => {
     const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     setTheme(next);
   });
 
   // Toast helper
   let toastTimer = null;
-  const showToast = (msg) => {
+  const showToast = (msg, duration = 3000) => {
     const el = document.getElementById('toast');
     if (!el) return;
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    toastTimer = setTimeout(() => el.classList.remove('show'), duration);
   };
 
   // Share Store button
@@ -144,7 +152,7 @@
     try {
       const choice = await promptEvent.userChoice;
       if (choice && choice.outcome === 'accepted') {
-        showToast('جارٍ تثبيت تطبيق متجر opap (WebAPK)...');
+        showToast('جارٍ تثبيت متجر opap على هاتفك…');
         closeInstallSheet(true);
         if (headerInstallBtn) headerInstallBtn.classList.add('hidden');
       }
@@ -155,7 +163,7 @@
   const onInstallReady = () => {
     if (isStandalone()) return;
     if (headerInstallBtn) headerInstallBtn.classList.remove('hidden');
-    if (sheetInstallBtn) sheetInstallBtn.textContent = 'تثبيت التطبيق الآن';
+    if (sheetInstallBtn) sheetInstallBtn.textContent = 'تثبيت المتجر الآن';
     if (installGuide) installGuide.classList.remove('open');
 
     if (pendingUserInstallClick) {
@@ -191,14 +199,14 @@
     setTimeout(() => {
       if (!pendingUserInstallClick) return;
       pendingUserInstallClick = false;
-      if (sheetInstallBtn) sheetInstallBtn.textContent = 'تثبيت التطبيق';
+      if (sheetInstallBtn) sheetInstallBtn.textContent = 'تثبيت المتجر';
       if (installGuide) {
         installGuide.innerHTML =
-          'اضغط قائمة <strong>Chrome (⋮)</strong> في الأعلى ثم اختر <strong>تثبيت التطبيق (Install app)</strong>. إذا كنت قد ثبّت اختصاراً سابقاً، احذفه ثم حدّث الصفحة مرة واحدة ليظهر خيار <strong>تثبيت التطبيق</strong> الكامل بدون شعار المتصفح.';
+          'اضغط قائمة <strong>Chrome (⋮)</strong> في الأعلى ثم اختر <strong>تثبيت التطبيق (Install app)</strong> ليُثبّت المتجر بأيقونته المستقلة على شاشتك.';
         installGuide.classList.add('open');
         openInstallSheet();
       }
-    }, 1800);
+    }, 1600);
   };
 
   window.addEventListener('appinstalled', () => {
@@ -206,7 +214,7 @@
     pendingUserInstallClick = false;
     closeInstallSheet(true);
     if (headerInstallBtn) headerInstallBtn.classList.add('hidden');
-    showToast('تم تثبيت تطبيق متجر opap بنجاح!');
+    showToast('تم تثبيت متجر opap بنجاح!');
   });
 
   headerInstallBtn?.addEventListener('click', triggerInstallFlow);
@@ -277,9 +285,7 @@
       return oa - ob || a.localeCompare(b);
     });
 
-    grid.innerHTML = '';
-
-    for (const key of allKeys) {
+    const resolvedItems = allKeys.map((key) => {
       const meta = APP_CATALOG[key] || {
         title: key,
         icon: 'icons/icon-192.png',
@@ -291,22 +297,73 @@
             ? rel.universalApk || rel.arm64Apk || rel.fallbackApk
             : rel.arm64Apk || rel.universalApk || rel.fallbackApk)
         : null;
+      return { key, meta, rel, chosenApk };
+    });
 
+    const signature = JSON.stringify(
+      resolvedItems.map((item) => [item.key, item.chosenApk?.browser_download_url || null, item.rel?.version || null])
+    );
+
+    // Zero-flicker guard: skip redundant DOM rebuilds when localStorage -> releases.json -> API match
+    if (signature === lastRenderedSignature && grid.querySelector('.app-card')) {
+      return;
+    }
+
+    // In-place link update if cards already exist in the same structure (preserves active taps & icons)
+    const canPatchInPlace =
+      lastRenderedSignature !== '' &&
+      resolvedItems.every((item) => {
+        const existing = document.getElementById(`download-${item.key}`);
+        return Boolean(existing && item.chosenApk);
+      });
+
+    if (canPatchInPlace) {
+      for (const { key, meta, rel, chosenApk } of resolvedItems) {
+        const existing = document.getElementById(`download-${key}`);
+        if (existing && chosenApk) {
+          existing.href = chosenApk.browser_download_url;
+          existing.setAttribute('aria-label', `تنزيل ${meta.title} (الإصدار ${rel.version})`);
+        }
+      }
+      lastRenderedSignature = signature;
+      return;
+    }
+
+    lastRenderedSignature = signature;
+    grid.innerHTML = '';
+
+    for (const { key, meta, rel, chosenApk } of resolvedItems) {
       if (chosenApk) {
         const card = document.createElement('a');
         card.className = 'app-card app-link';
         card.id = `download-${key}`;
         card.href = chosenApk.browser_download_url;
         card.setAttribute('download', '');
+        card.setAttribute('aria-label', `تنزيل ${meta.title} (الإصدار ${rel.version})`);
         card.style.setProperty('--icon-glow', meta.glow);
         card.innerHTML = `
           <span class="app-icon-shell">
-            <img class="app-icon" src="${meta.icon}" alt="${meta.title}" loading="lazy" />
+            <img class="app-icon" src="${meta.icon}" alt="" width="74" height="74" decoding="async" />
           </span>
           <span class="app-name">${meta.title}</span>
         `;
-        card.addEventListener('click', () => {
-          showToast(`جارٍ تنزيل ${meta.title}…`);
+        card.addEventListener('click', (e) => {
+          if (navigator.onLine === false) {
+            e.preventDefault();
+            showToast('لا يوجد اتصال بالإنترنت حالياً — اتصل بالشبكة للتنزيل');
+            return;
+          }
+          const now = Date.now();
+          const lockedUntil = activeDownloadLocks.get(key) || 0;
+          if (now < lockedUntil) {
+            e.preventDefault();
+            showToast(`تنزيل «${meta.title}» جارٍ بالفعل…`);
+            return;
+          }
+          activeDownloadLocks.set(key, now + 2200);
+          card.classList.add('is-downloading');
+          setTimeout(() => card.classList.remove('is-downloading'), 2400);
+          showToast(`بدأ تنزيل «${meta.title}» — افتح الملف بعد اكتماله للتثبيت`, 3400);
         });
         grid.appendChild(card);
       } else {
@@ -315,7 +372,7 @@
         card.id = `app-${key}`;
         card.innerHTML = `
           <span class="app-icon-shell">
-            <img class="app-icon" src="${meta.icon}" alt="${meta.title}" loading="lazy" />
+            <img class="app-icon" src="${meta.icon}" alt="" width="74" height="74" decoding="async" />
           </span>
           <span class="app-name">${meta.title}</span>
         `;

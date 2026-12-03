@@ -1,22 +1,24 @@
 :root {
-  --bg: #f3f6f5;
-  --bg-wash: rgba(13, 148, 136, 0.10);
+  --bg: #edf2f1;
+  --bg-wash: rgba(13, 148, 136, 0.11);
   --surface-top: #ffffff;
-  --surface-bottom: #f9fbfa;
-  --surface-subtle: #eaf0ee;
+  --surface-bottom: #fbfdfc;
+  --surface-subtle: #e3ecea;
   --surface-elevated: #ffffff;
-  --text: #0f171a;
-  --text-muted: #55656b;
-  --border: rgba(15, 23, 26, 0.065);
-  --border-hover: rgba(15, 23, 26, 0.13);
-  --inner-highlight: rgba(255, 255, 255, 0.92);
+  --text: #0d1619;
+  --text-muted: #526369;
+  --border: rgba(15, 23, 26, 0.08);
+  --border-hover: rgba(15, 23, 26, 0.16);
+  --inner-highlight: rgba(255, 255, 255, 0.95);
   --accent: #0f766e;
-  --accent-hover: #0b5d56;
-  --link-color: #0d746b;
-  --link-line: rgba(13, 116, 107, 0.58);
-  --shadow-card: 0 2px 4px rgba(15, 23, 26, 0.025), 0 12px 28px -10px rgba(15, 23, 26, 0.08);
-  --shadow-card-hover: 0 6px 14px rgba(15, 23, 26, 0.045), 0 20px 38px -12px rgba(15, 23, 26, 0.13);
-  --shadow-sheet: 0 20px 48px rgba(11, 20, 24, 0.22);
+  --accent-hover: #0a5852;
+  --accent-soft: rgba(15, 118, 110, 0.10);
+  --accent-soft-border: rgba(15, 118, 110, 0.22);
+  --link-color: #0b6b63;
+  --link-line: rgba(11, 107, 99, 0.60);
+  --shadow-card: 0 2px 5px rgba(15, 23, 26, 0.035), 0 12px 26px -10px rgba(15, 23, 26, 0.09);
+  --shadow-card-hover: 0 8px 18px rgba(15, 23, 26, 0.06), 0 22px 40px -12px rgba(15, 23, 26, 0.14);
+  --shadow-sheet: 0 22px 50px rgba(11, 20, 24, 0.22);
   --radius-card: 26px;
   --radius-icon: 21px;
   --radius-md: 14px;
@@ -26,22 +28,24 @@
 :root[data-theme="dark"] {
   --bg: #090f12;
   --bg-wash: rgba(20, 184, 166, 0.14);
-  --surface-top: #162127;
-  --surface-bottom: #111a1f;
-  --surface-subtle: #1c2930;
-  --surface-elevated: #172329;
+  --surface-top: #152026;
+  --surface-bottom: #10191e;
+  --surface-subtle: #1b282f;
+  --surface-elevated: #162228;
   --text: #eef4f6;
   --text-muted: #93a7b0;
-  --border: rgba(255, 255, 255, 0.075);
-  --border-hover: rgba(255, 255, 255, 0.15);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-hover: rgba(255, 255, 255, 0.16);
   --inner-highlight: rgba(255, 255, 255, 0.07);
   --accent: #14b8a6;
   --accent-hover: #2dd4bf;
-  --link-color: #34d5c4;
-  --link-line: rgba(52, 213, 196, 0.58);
-  --shadow-card: 0 4px 10px rgba(0, 0, 0, 0.28), 0 16px 34px -12px rgba(0, 0, 0, 0.52);
-  --shadow-card-hover: 0 8px 18px rgba(0, 0, 0, 0.36), 0 24px 44px -12px rgba(0, 0, 0, 0.65);
-  --shadow-sheet: 0 24px 54px rgba(0, 0, 0, 0.6);
+  --accent-soft: rgba(20, 184, 166, 0.13);
+  --accent-soft-border: rgba(45, 212, 191, 0.26);
+  --link-color: #38e2d0;
+  --link-line: rgba(56, 226, 208, 0.58);
+  --shadow-card: 0 4px 10px rgba(0, 0, 0, 0.30), 0 16px 34px -12px rgba(0, 0, 0, 0.54);
+  --shadow-card-hover: 0 8px 18px rgba(0, 0, 0, 0.38), 0 24px 44px -12px rgba(0, 0, 0, 0.66);
+  --shadow-sheet: 0 24px 54px rgba(0, 0, 0, 0.62);
 }
 
 * {
@@ -58,11 +62,13 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   background-color: var(--bg);
   background-image: radial-gradient(125% 52% at 50% -6%, var(--bg-wash), transparent 64%);
   background-repeat: no-repeat;
   color: var(--text);
-  font-family: 'Readex Pro', 'Cairo', system-ui, -apple-system, sans-serif;
+  font-family: 'Readex Pro', system-ui, -apple-system, sans-serif;
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -81,11 +87,17 @@ button {
   color: inherit;
 }
 
+a:focus-visible,
+button:focus-visible {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 3px;
+}
+
 .topbar {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
   backdrop-filter: blur(20px) saturate(170%);
   -webkit-backdrop-filter: blur(20px) saturate(170%);
   border-bottom: 1px solid var(--border);
@@ -94,32 +106,32 @@ button {
 .topbar-inner {
   max-width: 560px;
   margin: 0 auto;
-  padding: 13px 16px;
+  padding: max(12px, env(safe-area-inset-top)) 16px 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
   min-width: 0;
 }
 
 .brand-icon {
-  width: 40px;
-  height: 40px;
+  width: 39px;
+  height: 39px;
   border-radius: 12px;
   object-fit: cover;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   flex-shrink: 0;
 }
 
 .brand-title {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.04rem;
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.2;
@@ -155,23 +167,33 @@ button {
   transform: scale(0.94);
 }
 
+/* Dynamic Sun/Moon visibility */
+:root[data-theme="dark"] .icon-moon {
+  display: none;
+}
+:root:not([data-theme="dark"]) .icon-sun {
+  display: none;
+}
+
 .btn-install-header {
   height: 39px;
-  padding: 0 14px;
+  padding: 0 13px;
   border-radius: 12px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 90%, #ffffff), var(--accent));
-  color: #ffffff;
-  font-size: 0.84rem;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-soft-border);
+  color: var(--link-color);
+  font-size: 0.82rem;
   font-weight: 700;
-  box-shadow: 0 6px 16px -6px rgba(13, 148, 136, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease, border-color 0.16s ease;
 }
 
 .btn-install-header:hover {
-  filter: brightness(1.06);
+  background: color-mix(in srgb, var(--accent-soft) 140%, transparent);
+  border-color: var(--link-color);
   transform: translateY(-1px);
 }
 
@@ -184,9 +206,18 @@ button {
 }
 
 .container {
+  flex: 1;
+  width: 100%;
   max-width: 560px;
   margin: 0 auto;
-  padding: 22px 16px 100px;
+  padding: clamp(18px, 3.6vh, 38px) 16px max(36px, calc(env(safe-area-inset-bottom) + 24px));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.apps-section {
+  width: 100%;
 }
 
 .apps-grid {
@@ -209,6 +240,7 @@ button {
   text-align: center;
   gap: 15px;
   min-width: 0;
+  overflow: hidden;
   transition:
     transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
@@ -224,6 +256,23 @@ button {
 .app-link:active {
   transform: scale(0.965);
   transition-duration: 0.1s;
+}
+
+/* Tactile active downloading state on tapped card */
+.app-card.is-downloading::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--accent), var(--link-color), transparent);
+  background-size: 200% 100%;
+  animation: progress-sweep 1.1s infinite linear;
+}
+
+@keyframes progress-sweep {
+  0% { background-position: 150% 0; }
+  100% { background-position: -50% 0; }
 }
 
 .app-icon-shell {
@@ -262,6 +311,7 @@ button {
 }
 
 .app-name {
+  position: relative;
   display: inline-block;
   margin: 0;
   font-size: 1.02rem;
@@ -272,15 +322,30 @@ button {
 
 .app-link .app-name {
   color: var(--link-color);
-  padding-bottom: 3px;
-  border-bottom: 2px solid var(--link-line);
-  transition: color 0.18s ease, border-color 0.18s ease;
+  padding-bottom: 4px;
+  transition: color 0.18s ease;
+}
+
+.app-link .app-name::after {
+  content: "";
+  position: absolute;
+  inset-inline: 1px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 999px;
+  background-color: var(--link-line);
+  transition: background-color 0.18s ease, transform 0.18s ease;
 }
 
 .app-link:hover .app-name,
 .app-link:active .app-name {
   color: var(--accent-hover);
-  border-bottom-color: currentColor;
+}
+
+.app-link:hover .app-name::after,
+.app-link:active .app-name::after {
+  background-color: currentColor;
+  transform: scaleX(1.03);
 }
 
 .card-coming-soon {
@@ -319,7 +384,7 @@ button {
 .install-sheet {
   position: fixed;
   inset-inline: 14px;
-  bottom: 14px;
+  bottom: max(14px, env(safe-area-inset-bottom));
   max-width: 500px;
   margin: 0 auto;
   z-index: 90;
@@ -328,7 +393,7 @@ button {
   border-radius: 22px;
   padding: 16px;
   box-shadow: var(--shadow-sheet);
-  transform: translateY(130%);
+  transform: translateY(135%);
   opacity: 0;
   pointer-events: none;
   transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
@@ -362,13 +427,13 @@ button {
 
 .install-sheet-title {
   margin: 0;
-  font-size: 0.98rem;
+  font-size: 0.96rem;
   font-weight: 700;
 }
 
 .install-sheet-desc {
   margin: 2px 0 0;
-  font-size: 0.82rem;
+  font-size: 0.81rem;
   color: var(--text-muted);
 }
 
@@ -422,33 +487,37 @@ button {
   100% { background-position: -200% 0; }
 }
 
+/* Ergonomic bottom-floating feedback toast */
 .toast {
   position: fixed;
-  top: 74px;
-  left: 50%;
-  transform: translateX(-50%) translateY(-10px);
+  bottom: max(20px, calc(env(safe-area-inset-bottom) + 12px));
+  inset-inline: 16px;
+  width: fit-content;
+  max-width: calc(100vw - 32px);
+  margin: 0 auto;
+  transform: translateY(16px);
   background: var(--text);
   color: var(--bg);
-  padding: 9px 18px;
+  padding: 10px 18px;
   border-radius: 999px;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 600;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+  text-align: center;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-  z-index: 100;
-  white-space: nowrap;
+  transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 110;
 }
 
 .toast.show {
   opacity: 1;
-  transform: translateX(-50%) translateY(0);
+  transform: translateY(0);
 }
 
 @media (max-width: 420px) {
   .topbar-inner {
-    padding: 11px 13px;
+    padding: max(10px, env(safe-area-inset-top)) 13px 10px;
     gap: 8px;
   }
   .brand {
@@ -472,12 +541,12 @@ button {
   }
   .btn-install-header {
     height: 36px;
-    padding: 0 11px;
-    font-size: 0.79rem;
+    padding: 0 10px;
+    font-size: 0.78rem;
     border-radius: 11px;
   }
   .container {
-    padding: 18px 13px 96px;
+    padding: clamp(14px, 2.8vh, 28px) 13px max(28px, calc(env(safe-area-inset-bottom) + 20px));
   }
   .apps-grid {
     gap: 12px;
@@ -488,14 +557,22 @@ button {
     gap: 13px;
   }
   .app-icon-shell {
-    width: 66px;
-    height: 66px;
+    width: 68px;
+    height: 68px;
     border-radius: 19px;
   }
   .app-name {
-    font-size: 0.95rem;
+    font-size: 0.96rem;
   }
   .skeleton-card {
-    height: 152px;
+    height: 154px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
