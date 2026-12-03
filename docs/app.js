@@ -229,12 +229,6 @@
     return 0;
   };
 
-  const formatSize = (bytes) => {
-    if (!bytes || bytes <= 0) return '';
-    if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  };
-
   const parseReleases = (releases) => {
     const latestByApp = {};
     for (const rel of releases) {
@@ -291,38 +285,25 @@
             : rel.arm64Apk || rel.universalApk || rel.fallbackApk)
         : null;
 
-      const card = document.createElement('article');
-      card.className = chosenApk ? 'app-card' : 'app-card card-coming-soon';
-
-      let downloadHtml = '';
-      if (rel && chosenApk) {
-        const apkSize = formatSize(chosenApk.size);
-        downloadHtml = `
-          <div class="download-stack">
-            <a class="btn-primary" href="${chosenApk.browser_download_url}" download>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span>تحميل</span>
-              <span class="size-label">v${rel.version}${apkSize ? ` · ${apkSize}` : ''}</span>
-            </a>
-          </div>
-        `;
-      } else {
-        downloadHtml = `
-          <div class="download-stack">
-            <div class="btn-disabled">قريباً…</div>
-          </div>
-        `;
-      }
-
-      card.innerHTML = `
-        <div class="app-head">
+      if (chosenApk) {
+        const card = document.createElement('a');
+        card.className = 'app-card app-link';
+        card.href = chosenApk.browser_download_url;
+        card.setAttribute('download', '');
+        card.innerHTML = `
           <img class="app-icon" src="${meta.icon}" alt="${meta.title}" loading="lazy" />
-          <h2 class="app-name">${meta.title}</h2>
-        </div>
-        ${downloadHtml}
-      `;
-
-      grid.appendChild(card);
+          <span class="app-name">${meta.title}</span>
+        `;
+        grid.appendChild(card);
+      } else {
+        const card = document.createElement('div');
+        card.className = 'app-card card-coming-soon';
+        card.innerHTML = `
+          <img class="app-icon" src="${meta.icon}" alt="${meta.title}" loading="lazy" />
+          <span class="app-name">${meta.title}</span>
+        `;
+        grid.appendChild(card);
+      }
     }
   };
 
