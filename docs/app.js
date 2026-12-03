@@ -38,6 +38,12 @@
       title: 'مدير الملفات',
       icon: 'icons/filesop.svg',
       glow: 'rgba(217, 119, 6, 0.28)'
+    },
+    fileop: {
+      order: 7,
+      title: 'الملفات',
+      icon: 'icons/fileop.svg',
+      glow: 'rgba(37, 99, 235, 0.30)'
     }
   };
 
