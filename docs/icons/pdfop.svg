@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D9383A"/>
+      <stop offset="100%" stop-color="#991B1B"/>
+    </linearGradient>
+  </defs>
+  <rect width="108" height="108" rx="24" fill="url(#bg)"/>
+  <path d="M0,0 L108,0 L108,42 C78,56 32,28 0,44 Z" fill="#FFFFFF" fill-opacity="0.1"/>
+  <path d="M34,26 C31.8,26 30,27.8 30,30 L30,78 C30,80.2 31.8,82 34,82 L74,82 C76.2,82 78,80.2 78,78 L78,42 L62,26 Z" fill="#FFFFFF"/>
+  <path d="M62,26 L62,38 C62,40.2 63.8,42 66,42 L78,42 Z" fill="#FCA5A5"/>
+  <rect x="34" y="49" width="40" height="14" rx="3" fill="#B91C1C"/>
+  <text x="54" y="59.5" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="800" letter-spacing="0.8">PDF</text>
+  <rect x="36" y="69" width="36" height="4" rx="2" fill="#E5E7EB"/>
+  <rect x="36" y="75.5" width="24" height="4" rx="2" fill="#E5E7EB"/>
+</svg>

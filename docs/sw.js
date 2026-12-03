@@ -1,4 +1,4 @@
-const CACHE_NAME = 'opap-store-v3';
+const CACHE_NAME = 'opap-store-v4';
 const APP_SHELL = [
   './',
   './index.html',
@@ -11,7 +11,9 @@ const APP_SHELL = [
   './icons/icon-maskable-512.png',
   './icons/musicop.png',
   './icons/videoop.svg',
-  './icons/galleryop.svg'
+  './icons/galleryop.svg',
+  './icons/pdfop.svg',
+  './icons/markop.svg'
 ];
 
 self.addEventListener('install', (event) => {

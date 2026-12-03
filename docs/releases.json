@@ -1,5 +1,47 @@
 [
   {
+    "tag_name": "pdfop-v0.1.0",
+    "name": "pdfop-v0.1.0",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-12-03T07:34:43Z",
+    "html_url": "https://github.com/medmrf-10/opap-releases/releases/tag/pdfop-v0.1.0",
+    "body": "# قارئ PDF `pdfop` — الإصدار v0.1.0 (الأول)\n\nمبني على **MJ PDF Reader v3.2.1** مفتوح المصدر بتخصيص كامل لمنظومة **opap**:\n\n- **محرك PDFium المُصحّح للعربية:** عرض سريع ودقيق للكتب والمستندات العربية بدون مشاكل تقطّع أو اتجاه، مع وضع النص المتدفق والوضع الداكن والتظليل والإشارات المرجعية.\n- **متصفح المجلدات الموحد (`وحدة التخزين الداخلية`):** يفتح افتراضياً على تبويب `المجلدات` من جذر `/storage/emulated/0` بترتيب طبيعي موحد لجميع المجلدات (بما فيها الفارغة)، مع أيقونات `48dp` وشارة عدد ملفات PDF الدائرية ومعاينة الصفحات.\n- **هوية `opap` نظيفة 100%:** شاشة «حول التطبيق» نظيفة ببطاقة **متجر opap** وفحص التحديثات والخصوصية والتراخيص فقط، بدون تتبع أو تقارير أعطال (تعطيل ACRA).\n- **تحديث تلقائي داخل التطبيق (`OPAPDLT1`):** يقرأ فهرس `releases.json` مباشرة ويدعم التحديثات التفاضلية الخفيفة والموقّع بمفتاح `opap` الدائم.\n",
+    "assets": [
+      {
+        "name": "pdfop-0.1.0-arm64-v8a.apk",
+        "size": 9785335,
+        "browser_download_url": "https://github.com/medmrf-10/opap-releases/releases/download/pdfop-v0.1.0/pdfop-0.1.0-arm64-v8a.apk"
+      },
+      {
+        "name": "pdfop-0.1.0-universal.apk",
+        "size": 23437184,
+        "browser_download_url": "https://github.com/medmrf-10/opap-releases/releases/download/pdfop-v0.1.0/pdfop-0.1.0-universal.apk"
+      }
+    ]
+  },
+  {
+    "tag_name": "markop-v0.1.0",
+    "name": "markop-v0.1.0",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-12-03T07:34:41Z",
+    "html_url": "https://github.com/medmrf-10/opap-releases/releases/tag/markop-v0.1.0",
+    "body": "# قارئ النصوص `markop` — الإصدار v0.1.0 (الأول)\n\nمبني على **OpenNote-Compose** (Jetpack Compose Material 3) مفتوح المصدر بتخصيص كامل لمنظومة **opap**:\n\n- **متصفح `وحدة التخزين الداخلية` الموحد بدون جدار SAF:** تصفح المجلدات الحقيقية مباشرة (`المجلدات | الملاحظات | الإعدادات`) لقراءة وتحرير ملفات `.md` و `.txt` مباشرة على الذاكرة، مع زر `+` لإنشاء ملف `.md` جديد في أي مجلد.\n- **قارئ مستندات Word (`.docx`) مدمج بدون إنترنت:** يحلّل `word/document.xml` محلياً ويعرض العناوين والفقرات والتنسيق العريض والمائل والقوائم والجداول بوضوح في وضع القراءة مع دعم `dir=\"auto\"` للعربية RTL.\n- **دعم كامل لـ Markdown و LaTeX و Mermaid + تصدير PDF/HTML** مع تعريب كامل للواجهة وهوية `opap` نظيفة 100% (إزالة شاشات التبرع وروابط المطور الأصلي).\n- **تحديث تلقائي داخل التطبيق (`OPAPDLT1`):** يقرأ فهرس `releases.json` مباشرة ويدعم التحديثات التفاضلية الخفيفة والموقّع بمفتاح `opap` الدائم.\n",
+    "assets": [
+      {
+        "name": "markop-0.1.0-arm64-v8a.apk",
+        "size": 7785861,
+        "browser_download_url": "https://github.com/medmrf-10/opap-releases/releases/download/markop-v0.1.0/markop-0.1.0-arm64-v8a.apk"
+      },
+      {
+        "name": "markop-0.1.0-universal.apk",
+        "size": 7883797,
+        "browser_download_url": "https://github.com/medmrf-10/opap-releases/releases/download/markop-v0.1.0/markop-0.1.0-universal.apk"
+      }
+    ]
+  },
+  {
     "tag_name": "musicop-v0.6.1",
     "name": "musicop-v0.6.1",
     "draft": false,
