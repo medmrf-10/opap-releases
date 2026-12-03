@@ -1,4 +1,4 @@
-const CACHE_NAME = 'opap-store-v6';
+const CACHE_NAME = 'opap-store-v7';
 const APP_SHELL = [
   './',
   './index.html',
@@ -54,7 +54,14 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (url.hostname === 'api.github.com' || url.pathname.endsWith('/releases.json')) {
+  // Network-first for dynamic catalog and core UI scripts/styles so updates apply immediately
+  if (
+    url.hostname === 'api.github.com' ||
+    url.pathname.endsWith('/releases.json') ||
+    url.pathname.endsWith('/app.js') ||
+    url.pathname.endsWith('/styles.css') ||
+    url.pathname.endsWith('/manifest.webmanifest')
+  ) {
     event.respondWith(
       fetch(request)
         .then((res) => {

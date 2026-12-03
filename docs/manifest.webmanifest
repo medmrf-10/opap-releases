@@ -2,7 +2,7 @@
   "id": "https://medmrf-10.github.io/opap-releases/",
   "name": "متجر opap",
   "short_name": "متجر opap",
-  "description": "متجر تطبيقات أندرويد مفتوحة المصدر وسريعة بدون إعلانات مع تحديثات تلقائية خفيفة.",
+  "description": "متجر تطبيقات opap لأندرويد.",
   "start_url": "https://medmrf-10.github.io/opap-releases/?source=pwa",
   "scope": "https://medmrf-10.github.io/opap-releases/",
   "display": "standalone",
