@@ -168,11 +168,6 @@
 
     if (pendingUserInstallClick) {
       fireNativeWebApkInstall();
-      return;
-    }
-
-    if (!sessionStorage.getItem('opap_install_dismissed')) {
-      openInstallSheet();
     }
   };
 
@@ -195,18 +190,18 @@
     }
 
     pendingUserInstallClick = true;
-    if (sheetInstallBtn) sheetInstallBtn.textContent = 'جارٍ تجهيز التثبيت…';
+    showToast('جارٍ تجهيز التثبيت…', 1800);
     setTimeout(() => {
       if (!pendingUserInstallClick) return;
       pendingUserInstallClick = false;
-      if (sheetInstallBtn) sheetInstallBtn.textContent = 'تثبيت المتجر';
+      if (sheetInstallBtn) sheetInstallBtn.textContent = 'حسناً';
       if (installGuide) {
         installGuide.innerHTML =
-          'اضغط قائمة <strong>Chrome (⋮)</strong> في الأعلى ثم اختر <strong>تثبيت التطبيق (Install app)</strong> ليُثبّت المتجر بأيقونته المستقلة على شاشتك.';
+          'اضغط قائمة <strong>المتصفح (⋮)</strong> في الأعلى ثم اختر <strong>تثبيت التطبيق (Install app)</strong> ليُثبّت المتجر بأيقونته المستقلة على شاشتك.';
         installGuide.classList.add('open');
         openInstallSheet();
       }
-    }, 1600);
+    }, 1400);
   };
 
   window.addEventListener('appinstalled', () => {
@@ -218,7 +213,13 @@
   });
 
   headerInstallBtn?.addEventListener('click', triggerInstallFlow);
-  sheetInstallBtn?.addEventListener('click', triggerInstallFlow);
+  sheetInstallBtn?.addEventListener('click', () => {
+    if (window.__opapDeferredPrompt) {
+      fireNativeWebApkInstall();
+    } else {
+      closeInstallSheet(true);
+    }
+  });
   sheetDismissBtn?.addEventListener('click', () => closeInstallSheet(true));
 
   if (!isStandalone()) {
@@ -226,10 +227,7 @@
       if (!isStandalone() && headerInstallBtn) {
         headerInstallBtn.classList.remove('hidden');
       }
-      if (isIOS() && !sessionStorage.getItem('opap_install_dismissed')) {
-        openInstallSheet();
-      }
-    }, 1200);
+    }, 900);
   }
 
   // SemVer comparison

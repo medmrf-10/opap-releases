@@ -546,7 +546,7 @@ button:focus-visible {
     border-radius: 11px;
   }
   .container {
-    padding: clamp(14px, 2.8vh, 28px) 13px max(28px, calc(env(safe-area-inset-bottom) + 20px));
+    padding: 18px 13px max(28px, calc(env(safe-area-inset-bottom) + 20px));
   }
   .apps-grid {
     gap: 12px;

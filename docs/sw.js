@@ -1,4 +1,4 @@
-const CACHE_NAME = 'opap-store-v11';
+const CACHE_NAME = 'opap-store-v12';
 const APP_SHELL = [
   './',
   './index.html',
