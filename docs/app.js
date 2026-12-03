@@ -62,6 +62,18 @@
         'قارئ مستندات Word (.docx) مدمج بدون إنترنت مع العناوين والقوائم والجداول',
         'دعم CommonMark و LaTeX و Mermaid + تصدير PDF/HTML + تحديثات OPAPDLT1'
       ]
+    },
+    filesop: {
+      order: 6,
+      title: 'مدير الملفات',
+      code: 'filesop',
+      subtitle: 'مدير ملفات سريع بواجهة 12+1 — عارضات مدمجة، تحليل التخزين والمكررات، أرشيفات وخادم Wi-Fi',
+      icon: 'icons/filesop.svg',
+      features: [
+        'لوحة رئيسية 12+1 + عارضات مدمجة افتراضياً (صور، فيديو، صوت، نصوص، أرشيف) قابلة للتبديل',
+        'دعم أرشيفات ZIP/AES-256 و 7Z و TAR.GZ + محلل تخزين حقيقي وكشف المكررات بـ SHA-256',
+        'خادم Wi-Fi مدمج (HTTP + FTP) + اتصالات FTP/SFTP/SMB/WebDAV + بحث عربي ذكي'
+      ]
     }
   };
 
@@ -101,7 +113,7 @@
   document.getElementById('share-store')?.addEventListener('click', async () => {
     const shareData = {
       title: 'متجر opap — التطبيقات المفتوحة',
-      text: 'حمّل تطبيقات opap المفتوحة والسريعة لأندرويد (الصوتيات، الفيديو، معرض الصور، قارئ PDF، قارئ النصوص):',
+      text: 'حمّل تطبيقات opap المفتوحة والسريعة لأندرويد (الصوتيات، الفيديو، معرض الصور، قارئ PDF، قارئ النصوص، مدير الملفات):',
       url: 'https://medmrf-10.github.io/opap-releases/'
     };
     if (navigator.share) {
