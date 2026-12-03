@@ -1,0 +1,4 @@
+{
+  "enabled": true,
+  "endpoint": "https://opap-feedback.medmrf-10.workers.dev/feedback"
+}
