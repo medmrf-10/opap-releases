@@ -6,32 +6,38 @@
     musicop: {
       order: 1,
       title: 'مشغّل الصوتيات',
-      icon: 'icons/musicop.png'
+      icon: 'icons/musicop.svg',
+      glow: 'rgba(13, 148, 136, 0.30)'
     },
     videoop: {
       order: 2,
       title: 'مشغّل الفيديو',
-      icon: 'icons/videoop.svg'
+      icon: 'icons/videoop.svg',
+      glow: 'rgba(37, 99, 235, 0.28)'
     },
     galleryop: {
       order: 3,
       title: 'معرض الصور',
-      icon: 'icons/galleryop.svg'
+      icon: 'icons/galleryop.svg',
+      glow: 'rgba(2, 132, 199, 0.28)'
     },
     pdfop: {
       order: 4,
       title: 'قارئ PDF',
-      icon: 'icons/pdfop.svg'
+      icon: 'icons/pdfop.svg',
+      glow: 'rgba(225, 29, 72, 0.28)'
     },
     markop: {
       order: 5,
       title: 'قارئ النصوص',
-      icon: 'icons/markop.svg'
+      icon: 'icons/markop.svg',
+      glow: 'rgba(51, 65, 85, 0.28)'
     },
     filesop: {
       order: 6,
       title: 'مدير الملفات',
-      icon: 'icons/filesop.svg'
+      icon: 'icons/filesop.svg',
+      glow: 'rgba(217, 119, 6, 0.28)'
     }
   };
 
@@ -64,7 +70,7 @@
     root.setAttribute('data-theme', mode);
     localStorage.setItem('opap_theme', mode);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', mode === 'dark' ? '#0c1215' : '#0f766e');
+    if (meta) meta.setAttribute('content', mode === 'dark' ? '#090f12' : '#0f766e');
   };
   setTheme(savedTheme || (systemDark ? 'dark' : 'light'));
 
@@ -81,7 +87,7 @@
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
   };
 
   // Share Store button
@@ -276,7 +282,8 @@
     for (const key of allKeys) {
       const meta = APP_CATALOG[key] || {
         title: key,
-        icon: 'icons/icon-192.png'
+        icon: 'icons/icon-192.png',
+        glow: 'rgba(13, 148, 136, 0.25)'
       };
       const rel = latestByApp[key];
       const chosenApk = rel
@@ -288,18 +295,28 @@
       if (chosenApk) {
         const card = document.createElement('a');
         card.className = 'app-card app-link';
+        card.id = `download-${key}`;
         card.href = chosenApk.browser_download_url;
         card.setAttribute('download', '');
+        card.style.setProperty('--icon-glow', meta.glow);
         card.innerHTML = `
-          <img class="app-icon" src="${meta.icon}" alt="${meta.title}" loading="lazy" />
+          <span class="app-icon-shell">
+            <img class="app-icon" src="${meta.icon}" alt="${meta.title}" loading="lazy" />
+          </span>
           <span class="app-name">${meta.title}</span>
         `;
+        card.addEventListener('click', () => {
+          showToast(`جارٍ تنزيل ${meta.title}…`);
+        });
         grid.appendChild(card);
       } else {
         const card = document.createElement('div');
         card.className = 'app-card card-coming-soon';
+        card.id = `app-${key}`;
         card.innerHTML = `
-          <img class="app-icon" src="${meta.icon}" alt="${meta.title}" loading="lazy" />
+          <span class="app-icon-shell">
+            <img class="app-icon" src="${meta.icon}" alt="${meta.title}" loading="lazy" />
+          </span>
           <span class="app-name">${meta.title}</span>
         `;
         grid.appendChild(card);

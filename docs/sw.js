@@ -1,4 +1,4 @@
-const CACHE_NAME = 'opap-store-v8';
+const CACHE_NAME = 'opap-store-v9';
 const APP_SHELL = [
   './',
   './index.html',
@@ -9,7 +9,7 @@ const APP_SHELL = [
   './icons/icon-maskable-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
-  './icons/musicop.png',
+  './icons/musicop.svg',
   './icons/videoop.svg',
   './icons/galleryop.svg',
   './icons/pdfop.svg',
@@ -60,7 +60,8 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('/releases.json') ||
     url.pathname.endsWith('/app.js') ||
     url.pathname.endsWith('/styles.css') ||
-    url.pathname.endsWith('/manifest.webmanifest')
+    url.pathname.endsWith('/manifest.webmanifest') ||
+    url.pathname.endsWith('.svg')
   ) {
     event.respondWith(
       fetch(request)
