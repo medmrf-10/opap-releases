@@ -2,7 +2,7 @@
   "id": "https://medmrf-10.github.io/opap-releases/",
   "name": "متجر opap",
   "short_name": "متجر opap",
-  "description": "متجر منظومة opap لأندرويد — 14 تطبيقاً عربياً حراً بجواهر الأوبسيديان.",
+  "description": "متجر منظومة opap السيادية لأندرويد — متجر storeop و14 تطبيقاً عربياً حراً بجواهر الأوبسيديان.",
   "start_url": "https://medmrf-10.github.io/opap-releases/?source=pwa",
   "scope": "https://medmrf-10.github.io/opap-releases/",
   "display": "standalone",
@@ -41,22 +41,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    }
-  ],
-  "screenshots": [
-    {
-      "src": "https://medmrf-10.github.io/opap-releases/screenshots/store-mobile.png",
-      "sizes": "540x960",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "واجهة متجر opap على الهاتف"
-    },
-    {
-      "src": "https://medmrf-10.github.io/opap-releases/screenshots/store-desktop.png",
-      "sizes": "1280x720",
-      "type": "image/png",
-      "form_factor": "wide",
-      "label": "واجهة متجر opap على الشاشات الكبيرة"
     }
   ]
 }

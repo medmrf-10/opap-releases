@@ -1,579 +1,176 @@
 (() => {
-  const REPO_API = 'https://api.github.com/repos/medmrf-10/opap-releases/releases?per_page=100';
-  const CACHE_KEY = 'opap_store_latest_cache_v6';
-
-  const APP_CATALOG = {
-    musicop: {
-      order: 1,
-      title: 'مشغّل الصوتيات',
-      icon: 'icons/musicop.svg',
-      accent: '#10b981',
-      glow: 'rgba(16, 185, 129, 0.34)'
-    },
-    videoop: {
-      order: 2,
-      title: 'مشغّل الفيديو',
-      icon: 'icons/videoop.svg',
-      accent: '#3b82f6',
-      glow: 'rgba(59, 130, 246, 0.34)'
-    },
-    galleryop: {
-      order: 3,
-      title: 'معرض الصور',
-      icon: 'icons/galleryop.svg',
-      accent: '#a855f7',
-      glow: 'rgba(168, 85, 247, 0.34)'
-    },
-    pdfop: {
-      order: 4,
-      title: 'قارئ PDF',
-      icon: 'icons/pdfop.svg',
-      accent: '#f43f5e',
-      glow: 'rgba(244, 63, 94, 0.34)'
-    },
-    markop: {
-      order: 5,
-      title: 'قارئ النصوص',
-      icon: 'icons/markop.svg',
-      accent: '#06b6d4',
-      glow: 'rgba(6, 182, 212, 0.34)'
-    },
-    fileop: {
-      order: 6,
-      title: 'الملفات',
-      icon: 'icons/fileop.svg',
-      accent: '#f59e0b',
-      glow: 'rgba(245, 158, 11, 0.34)'
-    },
-    agentop: {
-      order: 7,
-      title: 'الوكيل',
-      icon: 'icons/agentop.svg',
-      accent: '#7c3aed',
-      glow: 'rgba(124, 58, 237, 0.32)'
-    },
-    cutop: {
-      order: 8,
-      title: 'مونتاج',
-      icon: 'icons/cutop.svg',
-      accent: '#e11d48',
-      glow: 'rgba(225, 29, 72, 0.32)'
-    },
-    dailyop: {
-      order: 9,
-      title: 'يومياتي',
-      icon: 'icons/dailyop.svg',
-      accent: '#0d9488',
-      glow: 'rgba(13, 148, 136, 0.34)'
-    },
-    translatop: {
-      order: 10,
-      title: 'المترجم',
-      icon: 'icons/translatop.svg',
-      accent: '#0284c7',
-      glow: 'rgba(2, 132, 199, 0.34)'
-    },
-    alarmop: {
-      order: 11,
-      title: 'المنبّه',
-      icon: 'icons/alarmop.svg',
-      accent: '#ea580c',
-      glow: 'rgba(234, 88, 12, 0.34)'
-    },
-    systemop: {
-      order: 12,
-      title: 'أدوات النظام',
-      icon: 'icons/systemop.svg',
-      accent: '#4f46e5',
-      glow: 'rgba(79, 70, 229, 0.34)'
-    },
-    cleanop: {
-      order: 13,
-      title: 'منظّف التطبيقات',
-      icon: 'icons/cleanop.svg',
-      accent: '#059669',
-      glow: 'rgba(5, 150, 105, 0.34)'
-    },
-    calendarop: {
-      order: 14,
-      title: 'التقويم',
-      icon: 'icons/calendarop.svg',
-      accent: '#0f766e',
-      glow: 'rgba(15, 118, 110, 0.34)'
-    }
+  const CACHE_KEY = 'opap_store_catalog_v20';
+  const SHA64_RE = /^[0-9a-f]{64}$/i;
+  const STOREOP_META = {
+    key: 'storeop',
+    title: 'متجر opap الأصلي (storeop)',
+    desc: 'تطبيق Views نقي (~1 MB · 0 .so) لتحديث الكل مع رقع OPAPDL15 ومزامنة OpapLinkHub لهاتف PKC110.',
+    icon: 'icons/store.svg',
+    accent: '#10b981'
   };
-
-  let is32BitDevice = /armv7|armv8l|armeabi|i686|x86$/i.test(
-    `${navigator.platform || ''} ${navigator.userAgent || ''}`
+  const APP_ROWS = [
+    ['musicop', 'مشغّل الصوتيات', '#10b981'],
+    ['videoop', 'مشغّل الفيديو', '#3b82f6'],
+    ['galleryop', 'معرض الصور', '#a855f7'],
+    ['pdfop', 'قارئ PDF', '#f43f5e'],
+    ['markop', 'قارئ النصوص', '#06b6d4'],
+    ['fileop', 'الملفات', '#f59e0b'],
+    ['agentop', 'الوكيل', '#7c3aed'],
+    ['cutop', 'مونتاج', '#e11d48'],
+    ['dailyop', 'يومياتي', '#0d9488'],
+    ['translatop', 'المترجم', '#0284c7'],
+    ['alarmop', 'المنبّه', '#ea580c'],
+    ['systemop', 'أدوات النظام', '#4f46e5'],
+    ['cleanop', 'منظّف التطبيقات', '#059669'],
+    ['calendarop', 'التقويم', '#0f766e']
+  ];
+  const APP_CATALOG = Object.fromEntries(
+    APP_ROWS.map(([k, title, accent], i) => [k, { order: i + 1, title, icon: `icons/${k}.svg`, accent }])
   );
-  let lastCatalog = null;
-  let lastRenderedSignature = '';
-  const activeDownloadLocks = new Map();
+  const VALID_KEYS = new Set(['storeop', ...Object.keys(APP_CATALOG)]);
 
-  if (navigator.userAgentData?.getHighEntropyValues) {
-    navigator.userAgentData
-      .getHighEntropyValues(['architecture', 'bitness'])
-      .then((ua) => {
-        if (ua.bitness === '32' && !is32BitDevice) {
-          is32BitDevice = true;
-          if (lastCatalog) renderApps(lastCatalog);
-        }
-      })
-      .catch(() => {});
-  }
-
-  const isStandalone = () =>
-    window.matchMedia('(display-mode: standalone)').matches ||
-    window.navigator.standalone === true;
-
-  // Theme initialization (Obsidian Dark default)
-  const root = document.documentElement;
-  const themeBtn = document.getElementById('theme-toggle');
-  const savedTheme = localStorage.getItem('opap_theme');
-  const setTheme = (mode) => {
-    root.setAttribute('data-theme', mode);
-    localStorage.setItem('opap_theme', mode);
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', mode === 'dark' ? '#000000' : '#f1f5f4');
-    if (themeBtn) {
-      const label = mode === 'dark' ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الداكن';
-      themeBtn.setAttribute('aria-label', label);
-      themeBtn.setAttribute('title', label);
-    }
+  const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const fmtMB = (b) => (b && b > 0 ? `${(b / 1048576).toFixed(1)} MB` : '');
+  const normAsset = (a) => {
+    if (!a || typeof a !== 'object') return null;
+    const url = String(a.u || a.url || '').trim();
+    const sha = String(a.sha || a.sha256 || '').trim().toLowerCase();
+    if (!url.startsWith('https://') || !SHA64_RE.test(sha)) return null;
+    return { name: String(a.n || a.name || ''), url, size: Number(a.s ?? a.size) || 0, sha256: sha };
   };
-  setTheme(savedTheme || 'dark');
-
-  themeBtn?.addEventListener('click', () => {
-    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    setTheme(next);
-  });
-
-  // Toast helper
-  let toastTimer = null;
-  const showToast = (msg, duration = 3000) => {
-    const el = document.getElementById('toast');
-    if (!el) return;
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), duration);
-  };
-
-  // Share Store button
-  document.getElementById('share-store')?.addEventListener('click', async () => {
-    const shareData = {
-      title: 'متجر opap',
-      text: 'حمّل تطبيقات منظومة opap الـ 14 لأندرويد:',
-      url: 'https://medmrf-10.github.io/opap-releases/'
-    };
-    if (navigator.share) {
-      try {
-        await navigator.share(shareData);
-        return;
-      } catch (_) {}
-    }
-    try {
-      await navigator.clipboard.writeText('https://medmrf-10.github.io/opap-releases/');
-      showToast('تم نسخ رابط المتجر للمشاركة');
-    } catch (_) {
-      showToast('https://medmrf-10.github.io/opap-releases/');
-    }
-  });
-
-  // WebAPK Native Install Flow
-  const installSheet = document.getElementById('install-sheet');
-  const installGuide = document.getElementById('install-guide');
-  const headerInstallBtn = document.getElementById('header-install-btn');
-  const sheetInstallBtn = document.getElementById('sheet-install-btn');
-  const sheetDismissBtn = document.getElementById('sheet-dismiss-btn');
-
-  const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
-  let pendingUserInstallClick = false;
-
-  const openInstallSheet = () => {
-    if (isStandalone() || !installSheet) return;
-    installSheet.classList.add('visible');
-    if (headerInstallBtn) headerInstallBtn.classList.remove('hidden');
-  };
-
-  const closeInstallSheet = (rememberDismiss = false) => {
-    if (!installSheet) return;
-    installSheet.classList.remove('visible');
-    if (rememberDismiss) sessionStorage.setItem('opap_install_dismissed', '1');
-  };
-
-  const fireNativeWebApkInstall = async () => {
-    const promptEvent = window.__opapDeferredPrompt;
-    if (!promptEvent) return false;
-    window.__opapDeferredPrompt = null;
-    pendingUserInstallClick = false;
-    if (installGuide) installGuide.classList.remove('open');
-
-    promptEvent.prompt();
-    try {
-      const choice = await promptEvent.userChoice;
-      if (choice && choice.outcome === 'accepted') {
-        showToast('جارٍ تثبيت متجر opap على هاتفك…');
-        closeInstallSheet(true);
-        if (headerInstallBtn) headerInstallBtn.classList.add('hidden');
-      }
-    } catch (_) {}
-    return true;
-  };
-
-  const onInstallReady = () => {
-    if (isStandalone()) return;
-    if (headerInstallBtn) headerInstallBtn.classList.remove('hidden');
-    if (sheetInstallBtn) sheetInstallBtn.textContent = 'تثبيت المتجر الآن';
-    if (installGuide) installGuide.classList.remove('open');
-    if (pendingUserInstallClick) fireNativeWebApkInstall();
-  };
-
-  window.addEventListener('opap-install-ready', onInstallReady);
-  if (window.__opapDeferredPrompt) onInstallReady();
-
-  const triggerInstallFlow = async () => {
-    if (await fireNativeWebApkInstall()) return;
-    if (isIOS()) {
-      if (installGuide) {
-        installGuide.innerHTML = 'على iPhone/iPad: اضغط زر <strong>المشاركة</strong> أسفل Safari ثم اختر <strong>إضافة إلى الشاشة الرئيسية</strong>.';
-        installGuide.classList.add('open');
-        openInstallSheet();
-      }
-      return;
-    }
-    pendingUserInstallClick = true;
-    showToast('جارٍ تجهيز التثبيت…', 1800);
-    setTimeout(() => {
-      if (!pendingUserInstallClick) return;
-      pendingUserInstallClick = false;
-      if (sheetInstallBtn) sheetInstallBtn.textContent = 'حسناً';
-      if (installGuide) {
-        installGuide.innerHTML =
-          'اضغط قائمة <strong>المتصفح (⋮)</strong> في الأعلى ثم اختر <strong>تثبيت التطبيق (Install app)</strong> ليُثبّت المتجر بأيقونته المستقلة على شاشتك.';
-        installGuide.classList.add('open');
-        openInstallSheet();
-      }
-    }, 1400);
-  };
-
-  window.addEventListener('appinstalled', () => {
-    window.__opapDeferredPrompt = null;
-    pendingUserInstallClick = false;
-    closeInstallSheet(true);
-    if (headerInstallBtn) headerInstallBtn.classList.add('hidden');
-    showToast('تم تثبيت متجر opap بنجاح!');
-  });
-
-  headerInstallBtn?.addEventListener('click', triggerInstallFlow);
-  sheetInstallBtn?.addEventListener('click', () => {
-    if (window.__opapDeferredPrompt) fireNativeWebApkInstall();
-    else closeInstallSheet(true);
-  });
-  sheetDismissBtn?.addEventListener('click', () => closeInstallSheet(true));
-
-  if (!isStandalone()) {
-    setTimeout(() => {
-      if (!isStandalone() && headerInstallBtn) headerInstallBtn.classList.remove('hidden');
-    }, 900);
-  }
-
-  // Utilities
-  const escapeHtml = (s) =>
-    String(s ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-
-  const formatMB = (bytes) => {
-    if (!bytes || bytes <= 0) return '';
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  };
-
-  const compareSemVer = (a, b) => {
-    const pa = String(a).replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
-    const pb = String(b).replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
-    for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-      const diff = (pa[i] || 0) - (pb[i] || 0);
-      if (diff !== 0) return diff;
-    }
-    return 0;
-  };
-
-  const extractShaMap = (body) => {
-    const map = {};
-    if (!body) return map;
-    const re = /([a-fA-F0-9]{64}).*?([A-Za-z0-9._-]+\.(?:apk|opap-patch))|([A-Za-z0-9._-]+\.(?:apk|opap-patch)).*?([a-fA-F0-9]{64})/;
-    for (const line of String(body).split('\n')) {
-      const m = line.match(re);
-      if (m) {
-        if (m[1] && m[2]) map[m[2]] = m[1].toLowerCase();
-        else if (m[3] && m[4]) map[m[3]] = m[4].toLowerCase();
-      }
-    }
-    return map;
-  };
-
-  const extractWhatsNew = (body) => {
-    if (!body) return [];
-    const out = [];
-    for (const rawLine of String(body).split('\n')) {
-      const s = rawLine.trim();
-      if (s.startsWith('- ') || s.startsWith('* ') || s.startsWith('• ')) {
-        const clean = s.slice(2).replace(/\*\*|`/g, '').trim();
-        if (!clean || /sha|\.apk|\.opap-patch/i.test(clean)) continue;
-        out.push(clean.slice(0, 150));
-        if (out.length >= 4) break;
-      }
+  const normalizeCatalog = (payload) => {
+    const out = {};
+    const src = payload && typeof payload === 'object' ? (payload.apps || payload) : {};
+    for (const [rk, v] of Object.entries(src)) {
+      const k = rk.toLowerCase();
+      if (!VALID_KEYS.has(k) || !v || typeof v !== 'object') continue;
+      const arm64 = normAsset(v.arm64);
+      const universal = normAsset(v.uni || v.universal);
+      if (!arm64 && !universal) continue;
+      const deltas = Array.isArray(v.deltas)
+        ? v.deltas.map((d) => { const n = normAsset(d); return n ? { ...n, from: d.from || '', fmt: d.fmt || 'OPAPDLT1' } : null; }).filter(Boolean)
+        : (v.deltaArm64 ? [normAsset(v.deltaArm64)].filter(Boolean) : []);
+      const pd = deltas[0] || null;
+      const savings = arm64 && pd && arm64.size > 0 && pd.size > 0
+        ? Math.round((1 - pd.size / arm64.size) * 100) : (v.deltaSavingsPct ?? null);
+      out[k] = {
+        version: String(v.ver || v.version || ''),
+        tag: String(v.tag || ''),
+        publishedAt: String(v.pub || v.publishedAt || ''),
+        arm64, universal, deltas, deltaSavingsPct: savings,
+        whatsNew: (Array.isArray(v.wn) ? v.wn : (Array.isArray(v.whatsNew) ? v.whatsNew : [])).slice(0, 4)
+      };
     }
     return out;
   };
 
-  const parseGitHubReleases = (releases) => {
-    const apps = {};
-    for (const rel of releases) {
-      if (!rel || rel.draft) continue;
-      const tag = rel.tag_name || '';
-      const match = tag.match(/^([a-z0-9_-]+)-v([0-9]+\.[0-9]+\.[0-9]+.*)$/i);
-      if (!match) continue;
-      const appKey = match[1].toLowerCase();
-      if (!APP_CATALOG[appKey]) continue;
-      const version = match[2];
-      const prev = apps[appKey];
-      if (!prev || compareSemVer(version, prev.version) > 0) {
-        const assets = Array.isArray(rel.assets) ? rel.assets : [];
-        const shaMap = extractShaMap(rel.body);
-        const pick = (pred) => {
-          const a = assets.find((x) => pred(x.name || ''));
-          return a
-            ? { name: a.name, url: a.browser_download_url, size: a.size || 0, sha256: shaMap[a.name] || '' }
-            : null;
-        };
-        const arm64 = pick((n) => /arm64.*\.apk$/i.test(n));
-        const universal = pick((n) => /universal.*\.apk$/i.test(n));
-        const deltaArm64 = pick((n) => /arm64.*\.opap-patch$/i.test(n));
-        const savings =
-          arm64 && deltaArm64 && arm64.size > 0 && deltaArm64.size > 0
-            ? Math.round((1 - deltaArm64.size / arm64.size) * 100)
-            : null;
-        apps[appKey] = {
-          version,
-          tag,
-          publishedAt: rel.published_at || '',
-          arm64,
-          universal,
-          deltaArm64,
-          deltaSavingsPct: savings,
-          whatsNew: extractWhatsNew(rel.body)
-        };
-      }
-    }
-    return apps;
+  if (typeof globalThis !== 'undefined') globalThis.__opapPortal = { APP_CATALOG, STOREOP_META, VALID_KEYS, normalizeCatalog, fmtMB, esc };
+  if (typeof document === 'undefined') return;
+
+  const is32 = /armv7|armv8l|armeabi|i686|x86$/i.test(`${navigator.platform || ''} ${navigator.userAgent || ''}`);
+  const isPwa = () => (matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  const root = document.documentElement;
+  const setTheme = (m) => {
+    root.setAttribute('data-theme', m);
+    try { localStorage.setItem('opap_theme', m); } catch (_) {}
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', m === 'dark' ? '#000000' : '#f1f5f4');
+  };
+  setTheme((() => { try { return localStorage.getItem('opap_theme'); } catch (_) { return null; } })() || 'dark');
+  document.getElementById('theme-toggle')?.addEventListener('click', () => setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+  let toastT = null;
+  const toast = (m, ms = 2600) => {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = m; el.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), ms);
   };
 
-  const mergeCatalogs = (base, incoming) => {
-    const merged = { ...(base || {}) };
-    for (const [k, v] of Object.entries(incoming || {})) {
-      if (!APP_CATALOG[k] || !v) continue;
-      const cur = merged[k];
-      if (!cur || compareSemVer(v.version, cur.version) > 0) {
-        merged[k] = v;
-      } else if (compareSemVer(v.version, cur.version) === 0) {
-        merged[k] = {
-          ...cur,
-          whatsNew: (v.whatsNew && v.whatsNew.length) ? v.whatsNew : cur.whatsNew,
-          arm64: v.arm64 || cur.arm64,
-          universal: v.universal || cur.universal,
-          deltaArm64: v.deltaArm64 || cur.deltaArm64,
-          deltaSavingsPct: v.deltaSavingsPct ?? cur.deltaSavingsPct
-        };
-      }
+  document.getElementById('share-store')?.addEventListener('click', async () => {
+    const url = 'https://medmrf-10.github.io/opap-releases/';
+    if (navigator.share) { try { await navigator.share({ title: 'متجر opap', url }); return; } catch (_) {} }
+    try { await navigator.clipboard.writeText(url); toast('تم نسخ رابط المتجر'); } catch (_) { toast(url); }
+  });
+
+  const sheet = document.getElementById('install-sheet');
+  const guide = document.getElementById('install-guide');
+  const hBtn = document.getElementById('header-install-btn');
+  const triggerInstall = async () => {
+    const ev = window.__opapDeferredPrompt;
+    if (ev) {
+      window.__opapDeferredPrompt = null; ev.prompt();
+      try { if ((await ev.userChoice)?.outcome === 'accepted') { sheet?.classList.remove('visible'); hBtn?.classList.add('hidden'); toast('جارٍ التثبيت…'); } } catch (_) {}
+      return;
     }
-    return merged;
+    if (guide) { guide.innerHTML = 'افتح قائمة <strong>المتصفح (⋮)</strong> ثم اختر <strong>إضافة إلى الشاشة الرئيسية</strong>، أو نزّل <strong>storeop</strong> أعلاه.'; guide.classList.add('open'); }
+    sheet?.classList.add('visible');
+  };
+  addEventListener('opap-install-ready', () => { if (!isPwa()) hBtn?.classList.remove('hidden'); });
+  addEventListener('appinstalled', () => { sheet?.classList.remove('visible'); hBtn?.classList.add('hidden'); toast('تم التثبيت!'); });
+  hBtn?.addEventListener('click', triggerInstall);
+  document.getElementById('sheet-install-btn')?.addEventListener('click', triggerInstall);
+  document.getElementById('sheet-dismiss-btn')?.addEventListener('click', () => sheet?.classList.remove('visible'));
+  if (!isPwa()) setTimeout(() => { if (!isPwa()) hBtn?.classList.remove('hidden'); }, 800);
+
+  const wireCopy = (el) => el.querySelectorAll('.btn-copy').forEach((b) => b.addEventListener('click', async () => {
+    const s = b.getAttribute('data-sha') || '';
+    if (!s) return;
+    try { await navigator.clipboard.writeText(s); toast('تم نسخ SHA-256'); } catch (_) { toast(s.slice(0, 24)); }
+  }));
+
+  const renderHero = (rel) => {
+    const el = document.getElementById('storeop-hero');
+    if (!el) return;
+    const ch = rel ? (rel.arm64 || rel.universal) : null;
+    const act = ch ? `<a class="btn-dl btn-hero" href="${esc(ch.url)}" download>تنزيل storeop v${esc(rel.version)} (${esc(fmtMB(ch.size) || '~1 MB')})</a>` : `<span class="badge badge-delta">storeop v0.1.0 · ~1 MB Views</span>`;
+    const sha = ch ? `<div class="sha-row"><code class="sha-code">SHA-256: ${esc(ch.sha256.slice(0, 18))}…</code><button class="btn-copy" type="button" data-sha="${esc(ch.sha256)}">نسخ</button></div>` : '';
+    el.innerHTML = `<div class="hero-store-head"><img class="hero-store-icon" src="${STOREOP_META.icon}" alt="storeop" width="52" height="52"><div><h2 class="hero-store-title">${esc(STOREOP_META.title)}</h2><p class="hero-store-desc">${esc(STOREOP_META.desc)}</p></div></div><div class="hero-store-foot"><div class="badges-row"><span class="badge badge-ver">0 .so · Obsidian #000</span><span class="badge badge-delta">OpapLinkHub · تحديث الكل</span></div>${act}</div>${sha}`;
+    wireCopy(el);
   };
 
-  const renderApps = (appsByKey) => {
-    lastCatalog = appsByKey;
+  const renderApps = (apps) => {
+    renderHero(apps.storeop || null);
     const grid = document.getElementById('apps-grid');
     const metaEl = document.getElementById('catalog-meta');
     if (!grid) return;
-
-    const keys = Object.keys(APP_CATALOG).sort((a, b) => APP_CATALOG[a].order - APP_CATALOG[b].order);
-    const items = keys.map((key) => {
-      const meta = APP_CATALOG[key];
-      const rel = appsByKey[key] || null;
-      const chosen = rel
-        ? (is32BitDevice ? rel.universal || rel.arm64 : rel.arm64 || rel.universal)
-        : null;
-      return { key, meta, rel, chosen };
+    const items = Object.keys(APP_CATALOG).sort((a, b) => APP_CATALOG[a].order - APP_CATALOG[b].order).map((k) => {
+      const rel = apps[k] || null;
+      return { k, m: APP_CATALOG[k], rel, ch: rel ? (is32 ? rel.universal || rel.arm64 : rel.arm64 || rel.universal) : null };
     });
-
-    const sig = JSON.stringify(
-      items.map((x) => [x.key, x.rel?.version || null, x.chosen?.url || null, x.rel?.deltaSavingsPct || null])
-    );
-    if (sig === lastRenderedSignature && grid.querySelector('.app-card')) return;
-    lastRenderedSignature = sig;
-
-    if (metaEl) {
-      const readyCount = items.filter((x) => x.chosen).length;
-      metaEl.textContent = `${readyCount} / ${items.length} جاهز (${is32BitDevice ? 'universal' : 'arm64-v8a'})`;
-    }
-
+    if (metaEl) metaEl.textContent = `${items.filter((x) => x.ch).length} / ${items.length} جاهز (${is32 ? 'universal' : 'arm64-v8a'})`;
     grid.innerHTML = '';
-
-    for (const { key, meta, rel, chosen } of items) {
+    for (const { m, rel, ch } of items) {
       const card = document.createElement('article');
-      card.className = chosen ? 'app-card' : 'app-card card-coming-soon';
-      card.id = `card-${key}`;
-      card.style.setProperty('--icon-glow', meta.glow);
-      card.style.setProperty('--card-accent', meta.accent);
-
-      if (!chosen) {
-        card.innerHTML = `
-          <span class="app-icon-shell">
-            <img class="app-icon" src="${meta.icon}" alt="" width="72" height="72" decoding="async" />
-          </span>
-          <h2 class="app-name">${escapeHtml(meta.title)}</h2>
-        `;
-        grid.appendChild(card);
-        continue;
+      card.className = ch ? 'app-card' : 'app-card card-soon';
+      card.style.setProperty('--cacc', m.accent);
+      if (!ch) {
+        card.innerHTML = `<span class="app-icon-shell"><img class="app-icon" src="${m.icon}" alt="" width="64" height="64"></span><h2 class="app-name">${esc(m.title)}</h2>`;
+        grid.appendChild(card); continue;
       }
-
-      const sizeLabel = formatMB(chosen.size);
-      const deltaBadge =
-        rel.deltaSavingsPct != null && rel.deltaSavingsPct > 0
-          ? `<span class="badge-delta">⚡ دلتا -${rel.deltaSavingsPct}%</span>`
-          : '';
-      const sha = chosen.sha256 || '';
-      const whatsNewHtml = (rel.whatsNew && rel.whatsNew.length)
-        ? `<ul class="whats-new-list">${rel.whatsNew.map((line) => `<li>${escapeHtml(line)}</li>`).join('')}</ul>`
-        : '';
-      const shaHtml = sha
-        ? `<div class="sha-row"><code class="sha-code" title="${escapeHtml(sha)}">SHA-256: ${escapeHtml(sha.slice(0, 16))}…</code><button class="btn-copy-sha" type="button" data-sha="${escapeHtml(sha)}">نسخ</button></div>`
-        : '';
-
-      card.innerHTML = `
-        <div class="card-head">
-          <span class="app-icon-shell">
-            <img class="app-icon" src="${meta.icon}" alt="" width="72" height="72" decoding="async" />
-          </span>
-          <div>
-            <h2 class="app-name">${escapeHtml(meta.title)}</h2>
-            <div class="badges-row">
-              <span class="badge-ver">v${escapeHtml(rel.version)}</span>
-              ${sizeLabel ? `<span class="badge-size">${escapeHtml(sizeLabel)}</span>` : ''}
-              ${deltaBadge}
-            </div>
-          </div>
-        </div>
-        <a id="download-${key}" class="btn-download" href="${escapeHtml(chosen.url)}" download aria-label="تنزيل ${escapeHtml(meta.title)} الإصدار ${escapeHtml(rel.version)}">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><rect x="4" y="18" width="16" height="3" rx="1"/></svg>
-          <span>تنزيل APK</span>
-        </a>
-        ${(whatsNewHtml || shaHtml) ? `
-          <details class="card-details">
-            <summary>
-              <span>ما الجديد والتحقق</span>
-              <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-            </summary>
-            ${whatsNewHtml}
-            ${shaHtml}
-          </details>
-        ` : ''}
-      `;
-
-      const link = card.querySelector(`#download-${key}`);
-      link?.addEventListener('click', (e) => {
-        if (navigator.onLine === false) {
-          e.preventDefault();
-          showToast('لا يوجد اتصال بالإنترنت حالياً — اتصل بالشبكة للتنزيل');
-          return;
-        }
-        const now = Date.now();
-        const lockedUntil = activeDownloadLocks.get(key) || 0;
-        if (now < lockedUntil) {
-          e.preventDefault();
-          showToast(`تنزيل «${meta.title}» جارٍ بالفعل…`);
-          return;
-        }
-        activeDownloadLocks.set(key, now + 2200);
-        card.classList.add('is-downloading');
-        setTimeout(() => card.classList.remove('is-downloading'), 2400);
-        showToast(`بدأ تنزيل «${meta.title} v${rel.version}»`, 3200);
+      const sz = fmtMB(ch.size);
+      const dl = rel.deltaSavingsPct > 0 ? `<span class="badge badge-delta">⚡ دلتا -${rel.deltaSavingsPct}%</span>` : '';
+      const wn = rel.whatsNew.length ? `<ul class="whats-new">${rel.whatsNew.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : '';
+      card.innerHTML = `<div class="card-head"><span class="app-icon-shell"><img class="app-icon" src="${m.icon}" alt="" width="64" height="64" decoding="async"></span><div><h2 class="app-name">${esc(m.title)}</h2><div class="badges-row"><span class="badge badge-ver">v${esc(rel.version)}</span>${sz ? `<span class="badge">${esc(sz)}</span>` : ''}${dl}</div></div></div><a class="btn-dl" href="${esc(ch.url)}" download>تنزيل APK</a><details class="card-details"><summary><span>ما الجديد والتحقق</span><span>▾</span></summary>${wn}<div class="sha-row"><code class="sha-code" title="${esc(ch.sha256)}">SHA-256: ${esc(ch.sha256.slice(0, 16))}…</code><button class="btn-copy" type="button" data-sha="${esc(ch.sha256)}">نسخ</button></div></details>`;
+      card.querySelector('.btn-dl')?.addEventListener('click', (e) => {
+        if (navigator.onLine === false) { e.preventDefault(); toast('لا يوجد اتصال بالإنترنت'); }
+        else toast(`بدأ تنزيل «${m.title} v${rel.version}»`);
       });
-
-      const copyBtn = card.querySelector('.btn-copy-sha');
-      copyBtn?.addEventListener('click', async () => {
-        const hash = copyBtn.getAttribute('data-sha') || '';
-        if (!hash) return;
-        try {
-          await navigator.clipboard.writeText(hash);
-          showToast(`تم نسخ SHA-256 لـ ${meta.title}`);
-        } catch (_) {
-          showToast(hash.slice(0, 24));
-        }
-      });
-
-      grid.appendChild(card);
+      wireCopy(card); grid.appendChild(card);
     }
   };
 
-  const loadCatalog = async () => {
-    let state = {};
-
-    // 0. Instant localStorage cache
-    try {
-      const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
-      if (cached && typeof cached === 'object') {
-        state = mergeCatalogs(state, cached);
-        if (Object.keys(state).length) renderApps(state);
-      }
-    } catch (_) {}
-
-    const commit = (incoming) => {
-      state = mergeCatalogs(state, incoming);
+  (async () => {
+    let st = {};
+    try { const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); if (c && Object.keys(c).length) { st = c; renderApps(st); } } catch (_) {}
+    for (const url of ['./v2/catalog.json', './latest.json']) {
       try {
-        localStorage.setItem(CACHE_KEY, JSON.stringify(state));
-      } catch (_) {}
-      renderApps(state);
-    };
-
-    // 1. Primary ultra-fast compact index: docs/latest.json (~2.5 KB gzipped)
-    let latestOk = false;
-    try {
-      const res = await fetch(`./latest.json?t=${Date.now()}`, { cache: 'no-store' });
-      if (res.ok) {
-        const payload = await res.json();
-        if (payload && payload.apps) {
-          commit(payload.apps);
-          latestOk = true;
-        }
-      }
-    } catch (_) {}
-
-    // 2. Fallback static releases.json only if latest.json failed
-    if (!latestOk) {
-      try {
-        const res = await fetch(`./releases.json?t=${Date.now()}`, { cache: 'no-store' });
-        if (res.ok) {
-          commit(parseGitHubReleases(await res.json()));
+        const r = await fetch(url);
+        if (r.ok) {
+          const p = normalizeCatalog(await r.json());
+          if (Object.keys(p).length) { st = p; try { localStorage.setItem(CACHE_KEY, JSON.stringify(st)); } catch (_) {} renderApps(st); return; }
         }
       } catch (_) {}
     }
-
-    // 3. Background live check against GitHub Releases API for zero-delay new releases
-    try {
-      const res = await fetch(REPO_API, {
-        headers: { Accept: 'application/vnd.github+json' }
-      });
-      if (res.ok) {
-        commit(parseGitHubReleases(await res.json()));
-      }
-    } catch (_) {
-      if (!Object.keys(state).length) renderApps({});
-    }
-  };
-
-  loadCatalog();
+    if (!Object.keys(st).length) renderApps({});
+  })();
 })();
