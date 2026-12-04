@@ -1,6 +1,6 @@
 (() => {
   const REPO_API = 'https://api.github.com/repos/medmrf-10/opap-releases/releases?per_page=100';
-  const CACHE_KEY = 'opap_store_latest_cache_v4';
+  const CACHE_KEY = 'opap_store_latest_cache_v5';
 
   const APP_CATALOG = {
     musicop: {
@@ -58,6 +58,48 @@
       icon: 'icons/cutop.svg',
       accent: '#e11d48',
       glow: 'rgba(225, 29, 72, 0.32)'
+    },
+    mindop: {
+      order: 9,
+      title: 'يومياتي',
+      icon: 'icons/mindop.svg',
+      accent: '#0d9488',
+      glow: 'rgba(13, 148, 136, 0.34)'
+    },
+    transop: {
+      order: 10,
+      title: 'المترجم',
+      icon: 'icons/transop.svg',
+      accent: '#0284c7',
+      glow: 'rgba(2, 132, 199, 0.34)'
+    },
+    clockop: {
+      order: 11,
+      title: 'الساعة',
+      icon: 'icons/clockop.svg',
+      accent: '#ea580c',
+      glow: 'rgba(234, 88, 12, 0.34)'
+    },
+    essop: {
+      order: 12,
+      title: 'أدوات النظام',
+      icon: 'icons/essop.svg',
+      accent: '#4f46e5',
+      glow: 'rgba(79, 70, 229, 0.34)'
+    },
+    cantaop: {
+      order: 13,
+      title: 'منظّف التطبيقات',
+      icon: 'icons/cantaop.svg',
+      accent: '#059669',
+      glow: 'rgba(5, 150, 105, 0.34)'
+    },
+    calop: {
+      order: 14,
+      title: 'التقويم الهجري',
+      icon: 'icons/calop.svg',
+      accent: '#0f766e',
+      glow: 'rgba(15, 118, 110, 0.34)'
     }
   };
 
@@ -121,7 +163,7 @@
   document.getElementById('share-store')?.addEventListener('click', async () => {
     const shareData = {
       title: 'متجر opap',
-      text: 'حمّل تطبيقات opap الـ 6 لأندرويد:',
+      text: 'حمّل تطبيقات منظومة opap الـ 14 لأندرويد:',
       url: 'https://medmrf-10.github.io/opap-releases/'
     };
     if (navigator.share) {

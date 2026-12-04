@@ -2,7 +2,7 @@
   "id": "https://medmrf-10.github.io/opap-releases/",
   "name": "متجر opap",
   "short_name": "متجر opap",
-  "description": "متجر منظومة opap لأندرويد — التطبيقات الستة بجواهر الأوبسيديان.",
+  "description": "متجر منظومة opap لأندرويد — 14 تطبيقاً عربياً حراً بجواهر الأوبسيديان.",
   "start_url": "https://medmrf-10.github.io/opap-releases/?source=pwa",
   "scope": "https://medmrf-10.github.io/opap-releases/",
   "display": "standalone",
