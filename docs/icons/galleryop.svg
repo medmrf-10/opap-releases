@@ -1,38 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
   <defs>
-    <linearGradient id="g-bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#22D3EE"/>
-      <stop offset="52%" stop-color="#0284C7"/>
-      <stop offset="100%" stop-color="#0C4A6E"/>
+    <linearGradient id="galleryop-bg" x1="10%" y1="5%" x2="90%" y2="95%">
+      <stop offset="0%" stop-color="#0D0814"/>
+      <stop offset="100%" stop-color="#180F24"/>
     </linearGradient>
-    <radialGradient id="g-glow" cx="30%" cy="18%" r="70%">
-      <stop offset="0%" stop-color="#A5F3FC" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#0284C7" stop-opacity="0"/>
+    <radialGradient id="galleryop-aura" cx="50%" cy="44%" r="48%">
+      <stop offset="0%" stop-color="#A855F7" stop-opacity="0.34"/>
+      <stop offset="65%" stop-color="#A855F7" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#A855F7" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="g-sun" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#FEF08A"/>
-      <stop offset="100%" stop-color="#F59E0B"/>
+    <linearGradient id="galleryop-rim" x1="18%" y1="12%" x2="82%" y2="88%">
+      <stop offset="0%" stop-color="#D8B4FE"/>
+      <stop offset="46%" stop-color="#A855F7"/>
+      <stop offset="100%" stop-color="#581C87"/>
     </linearGradient>
-    <linearGradient id="g-mtn" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="100%" stop-color="#E0F2FE"/>
+    <linearGradient id="galleryop-stone" x1="22%" y1="18%" x2="78%" y2="82%">
+      <stop offset="0%" stop-color="#19232B"/>
+      <stop offset="55%" stop-color="#0C1116"/>
+      <stop offset="100%" stop-color="#06090C"/>
     </linearGradient>
-    <clipPath id="g-frame">
-      <rect x="22" y="26" width="84" height="76" rx="18"/>
-    </clipPath>
-    <filter id="g-sh" x="-20%" y="-15%" width="140%" height="145%">
-      <feDropShadow dx="0" dy="5" stdDeviation="4.5" flood-color="#082F49" flood-opacity="0.36"/>
+    <linearGradient id="galleryop-glyph" x1="20%" y1="15%" x2="80%" y2="88%">
+      <stop offset="0%" stop-color="#F3E8FF"/>
+      <stop offset="48%" stop-color="#A855F7"/>
+      <stop offset="100%" stop-color="#7E22CE"/>
+    </linearGradient>
+    <filter id="galleryop-glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="1.8" stdDeviation="2.2" flood-color="#A855F7" flood-opacity="0.45"/>
+    </filter>
+    <filter id="galleryop-hexsh" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="3.5" stdDeviation="3.5" flood-color="#000000" flood-opacity="0.65"/>
     </filter>
   </defs>
-  <rect width="128" height="128" fill="url(#g-bg)"/>
-  <rect width="128" height="128" fill="url(#g-glow)"/>
-  <g filter="url(#g-sh)">
-    <rect x="22" y="26" width="84" height="76" rx="18" fill="#FFFFFF" fill-opacity="0.14"/>
-    <g clip-path="url(#g-frame)">
-      <circle cx="83" cy="47" r="10.5" fill="url(#g-sun)"/>
-      <path d="M62 104L86 71c2.6-3.5 7.8-3.5 10.4 0L116 97v10H62z" fill="#BAE6FD" fill-opacity="0.72"/>
-      <path d="M16 104l30-39c2.9-3.8 8.6-3.8 11.5 0l31.5 39H16z" fill="url(#g-mtn)"/>
-    </g>
-    <rect x="22" y="26" width="84" height="76" rx="18" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="2.5"/>
+  <rect width="108" height="108" fill="url(#galleryop-bg)"/>
+  <path d="M0,0 L108,0 L108,52 L0,86 Z" fill="#FFFFFF" fill-opacity="0.045"/>
+  <rect width="108" height="108" fill="url(#galleryop-aura)"/>
+  <g>
+    <path d="M54,23.5 L80.4,38.75 L80.4,69.25 L54,84.5 L27.6,69.25 L27.6,38.75 Z" fill="url(#galleryop-rim)" filter="url(#galleryop-hexsh)"/>
+    <path d="M54,27.8 L76.7,40.9 L76.7,67.1 L54,80.2 L31.3,67.1 L31.3,40.9 Z" fill="url(#galleryop-stone)"/>
+    <path d="M54,27.8 L76.7,40.9 L54,53.5 L31.3,40.9 Z" fill="#FFFFFF" fill-opacity="0.09"/>
+    <path d="M76.7,40.9 L76.7,67.1 L54,80.2 L54,53.5 Z" fill="#000000" fill-opacity="0.18"/>
+    <path d="M28.2,39.2 L54,24.2 L79.8,39.2" fill="none" stroke="#FFFFFF" stroke-opacity="0.38" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M39.0,64.0 L50.0,47.5 C50.8,46.4 52.2,46.4 53.0,47.5 L60.8,59.5 L64.2,55.2 C65.0,54.2 66.5,54.3 67.2,55.3 L70.2,64.0 Z" fill="url(#galleryop-glyph)" filter="url(#galleryop-glow)"/>
+    <path d="M39.0,64.0 L51.5,47.2 L51.5,64.0 Z" fill="#F3E8FF" fill-opacity="0.93"/>
+    <path d="M62.8,39.0 L67.0,43.2 L62.8,47.4 L58.6,43.2 Z" fill="#F3E8FF" fill-opacity="0.93"/>
   </g>
 </svg>

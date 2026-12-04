@@ -1,10 +1,13 @@
-const CACHE_NAME = 'opap-store-v16';
+const CACHE_NAME = 'opap-store-v17';
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css?v=16',
-  './app.js?v=16',
+  './styles.css?v=17',
+  './app.js?v=17',
   './manifest.webmanifest',
+  './latest.json',
+  './fonts/readex-pro-variable.woff2',
+  './icons/store.svg',
   './icons/icon-192.png',
   './icons/icon-maskable-192.png',
   './icons/icon-512.png',
@@ -40,7 +43,6 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
-  // Guaranteed HTTP 200 offline navigation response for Chrome WebAPK installability audit
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
@@ -56,9 +58,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for dynamic catalog and core UI scripts/styles so updates apply immediately
+  // Network-first for dynamic catalog and core UI assets
   if (
     url.hostname === 'api.github.com' ||
+    url.pathname.endsWith('/latest.json') ||
     url.pathname.endsWith('/releases.json') ||
     url.pathname.endsWith('/app.js') ||
     url.pathname.endsWith('/styles.css') ||

@@ -2,7 +2,7 @@
   "id": "https://medmrf-10.github.io/opap-releases/",
   "name": "متجر opap",
   "short_name": "متجر opap",
-  "description": "متجر تطبيقات opap لأندرويد.",
+  "description": "متجر منظومة opap لأندرويد — التطبيقات الستة بجواهر الأوبسيديان.",
   "start_url": "https://medmrf-10.github.io/opap-releases/?source=pwa",
   "scope": "https://medmrf-10.github.io/opap-releases/",
   "display": "standalone",
@@ -10,8 +10,8 @@
   "orientation": "portrait",
   "dir": "rtl",
   "lang": "ar",
-  "theme_color": "#0F766E",
-  "background_color": "#0E1418",
+  "theme_color": "#000000",
+  "background_color": "#000000",
   "prefer_related_applications": false,
   "launch_handler": {
     "client_mode": ["focus-existing", "auto"]

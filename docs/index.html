@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>متجر opap</title>
-  <meta name="description" content="متجر تطبيقات opap لأندرويد — مشغّل الصوتيات، مشغّل الفيديو، معرض الصور، قارئ PDF، قارئ النصوص، مدير الملفات، والوكيل الذكي." />
-  <meta name="theme-color" content="#0f766e" />
+  <meta name="description" content="متجر منظومة opap لأندرويد — التطبيقات الستة: مشغّل الصوتيات، مشغّل الفيديو، معرض الصور، قارئ الكتب، قارئ النصوص، ومدير الملفات." />
+  <meta name="theme-color" content="#000000" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14,8 +14,9 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" href="icons/favicon.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="preload" href="fonts/readex-pro-variable.woff2" as="font" type="font/woff2" crossorigin />
 
-  <!-- Capture beforeinstallprompt & register Service Worker IMMEDIATELY before fonts/defer scripts -->
+  <!-- Capture beforeinstallprompt & register Service Worker IMMEDIATELY (Zero external CDN) -->
   <script>
     window.__opapDeferredPrompt = null;
     window.addEventListener('beforeinstallprompt', function (e) {
@@ -28,23 +29,23 @@
     }
   </script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=16" />
+  <link rel="stylesheet" href="styles.css?v=17" />
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <img class="brand-icon" src="icons/icon-192.png" alt="متجر opap" width="40" height="40" />
-        <h1 class="brand-title">متجر opap</h1>
+        <img class="brand-icon" src="icons/store.svg" alt="متجر opap" width="40" height="40" />
+        <div class="brand-copy">
+          <h1 class="brand-title">متجر opap</h1>
+          <span class="brand-sub">جواهر الأوبسيديان · 6 تطبيقات</span>
+        </div>
       </div>
 
       <div class="topbar-actions">
         <button id="header-install-btn" class="btn-install-header hidden" type="button" aria-label="تثبيت متجر opap على الهاتف">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><rect x="4" y="18" width="16" height="3" rx="1"/></svg>
-          <span>تثبيت المتجر</span>
+          <span>تثبيت</span>
         </button>
 
         <button id="share-store" class="btn-icon" type="button" title="مشاركة رابط المتجر" aria-label="مشاركة رابط المتجر">
@@ -60,10 +61,16 @@
   </header>
 
   <main class="container">
-    <section class="apps-section" aria-label="التطبيقات">
+    <section class="hero-strip" aria-label="معلومات المنظومة">
+      <div class="hero-pill">
+        <span class="dot-live" aria-hidden="true"></span>
+        <span>توقيع موحّد · رقع دلتا OPAPDLT1 · بدون تتبّع</span>
+      </div>
+      <span id="catalog-meta" class="catalog-meta"></span>
+    </section>
+
+    <section class="apps-section" aria-label="التطبيقات النشطة">
       <div id="apps-grid" class="apps-grid">
-        <div class="skeleton-card"></div>
-        <div class="skeleton-card"></div>
         <div class="skeleton-card"></div>
         <div class="skeleton-card"></div>
         <div class="skeleton-card"></div>
@@ -77,10 +84,10 @@
   <!-- Native Chrome WebAPK Install Prompt Sheet -->
   <aside id="install-sheet" class="install-sheet" role="dialog" aria-label="تثبيت متجر opap">
     <div class="install-sheet-row">
-      <img class="install-sheet-icon" src="icons/icon-192.png" alt="أيقونة متجر opap" width="52" height="52" />
+      <img class="install-sheet-icon" src="icons/store.svg" alt="أيقونة متجر opap" width="52" height="52" />
       <div class="install-sheet-copy">
         <h2 class="install-sheet-title">تثبيت متجر opap على هاتفك</h2>
-        <p class="install-sheet-desc">يُثبّت كتطبيق مستقل للوصول السريع لتطبيقاتك في أي وقت.</p>
+        <p class="install-sheet-desc">يُثبّت كتطبيق مستقل للوصول السريع لتطبيقاتك الـ 6 في أي وقت.</p>
       </div>
     </div>
     <div id="install-guide" class="install-guide"></div>
@@ -91,6 +98,6 @@
   </aside>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=16" defer></script>
+  <script src="app.js?v=17" defer></script>
 </body>
 </html>

@@ -1,0 +1,3 @@
+# Never commit release APK/delta binaries into Git history — upload directly to GitHub Releases.
+staging/*.apk
+staging/*.opap-patch
