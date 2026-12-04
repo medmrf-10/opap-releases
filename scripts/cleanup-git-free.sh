@@ -5,7 +5,7 @@
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-OPAP_SCRIPT="${1:-/Users/macm1pro/REPOS/opap-v3-wt/infra-store/scripts/generate-latest-json.py}"
+OPAP_SCRIPT="${1:-${REPO_DIR}/../opap/scripts/generate-latest-json.py}"
 
 if [ -d "${REPO_DIR}/staging" ]; then
   echo "ERROR: Obsolete staging/ directory exists in ${REPO_DIR}; remove it to preserve Git-Free history." >&2
@@ -15,7 +15,7 @@ fi
 TMP_RELEASES="$(mktemp)"
 trap 'rm -f "$TMP_RELEASES"' EXIT
 
-gh api --paginate "repos/medmrf-10/opap-releases/releases?per_page=100" --slurp 'add' > "$TMP_RELEASES"
+gh api --paginate "repos/medmrf-10/opap-releases/releases?per_page=100" --slurp --jq 'add' > "$TMP_RELEASES"
 python3 "$OPAP_SCRIPT" \
   --input "$TMP_RELEASES" \
   --output "${REPO_DIR}/docs/latest.json" \

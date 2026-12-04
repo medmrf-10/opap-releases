@@ -50,6 +50,9 @@ test("docs/latest.json and docs/v2/catalog.json have zero empty sha256 and zero 
     }
   }
   assert.ok(!fs.existsSync(path.join(ROOT, "staging")), "Obsolete staging/ directory must be deleted");
+  const cleanupScript = fs.readFileSync(path.join(ROOT, "scripts/cleanup-git-free.sh"), "utf8");
+  assert.match(cleanupScript, /--slurp\s+--jq\s+'add'/);
+  assert.doesNotMatch(cleanupScript, /opap-v3-wt/);
 });
 
 test("app.js normalizes v2/catalog.json & latest.json, includes storeop + 14 apps, strips filesop & empty sha256", () => {
