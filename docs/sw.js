@@ -1,9 +1,9 @@
-const CACHE_NAME = 'opap-store-v14';
+const CACHE_NAME = 'opap-store-v15';
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css?v=14',
-  './app.js?v=14',
+  './styles.css?v=15',
+  './app.js?v=15',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-maskable-192.png',
@@ -14,7 +14,6 @@ const APP_SHELL = [
   './icons/galleryop.svg',
   './icons/pdfop.svg',
   './icons/markop.svg',
-  './icons/filesop.svg',
   './icons/fileop.svg'
 ];
 

@@ -4,7 +4,7 @@
 - **نواة `opap-kit` الموحّدة:** توحيد منظومة **الملاحظات والبلاغات (`OpapFeedback`)** داخل التطبيق بواجهة عربية RTL شفافة بدون حساب أو تتبّع.
 - **سجل أعطال محلي شفاف (خصوصية 100%):** التقاط أعطال Java/Kotlin + أعطال Native/JNI والـ ANR (عبر `ApplicationExitInfo` على Android 11+) مع تنقيح تلقائي لمسارات الملفات الشخصية وكلمات مرور الشبكة، مع إمكانية إرساله يدوياً بضغطة زر.
 - **بروتوكول الربط البيني الآمن `opap-link`:** صلاحية `com.opap.permission.OPAP_LINK` (`signature`-level) لمزامنة الثيم واللغة بدون أي عبء على الإقلاع البارد + أفعال الربط المباشر بين تطبيقات `opap`.
-- **ملفات ART Baseline Profiles + R8 `dexLayoutOptimization`:** دمج `androidx.profileinstaller:1.4.1` وملفات `baseline-prof.txt`/`startup-prof.txt` (`assets/dexopt/baseline.prof` بحجم 12958 بايت و`baseline.profm` بحجم 1879 بايت) لتسريع الإقلاع البارد والتمرير الأول بنسبة 15%–30% + استقبال مباشر من `galleryop` و`filesop`/`fileop` + أرشفة `mapping.txt` في المستودع الخاص + اجتياز اختبار Android 10 (API 29).
+- **ملفات ART Baseline Profiles + R8 `dexLayoutOptimization`:** دمج `androidx.profileinstaller:1.4.1` وملفات `baseline-prof.txt`/`startup-prof.txt` (`assets/dexopt/baseline.prof` بحجم 12958 بايت و`baseline.profm` بحجم 1879 بايت) لتسريع الإقلاع البارد والتمرير الأول بنسبة 15%–30% + استقبال مباشر من `galleryop` و`fileop` + أرشفة `mapping.txt` في المستودع الخاص + اجتياز اختبار Android 10 (API 29).
 - **التحقق الشامل:** اجتياز اختبارات الإجهاد + التحقق البصري على محاكي Android 14 (عربي RTL) بـ **0 أعطال** + التحقق من التوافق.
 
 ### التحديث التفاضلي الذكي (`OPAPDLT1`)

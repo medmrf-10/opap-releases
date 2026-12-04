@@ -1,6 +1,6 @@
 (() => {
   const REPO_API = 'https://api.github.com/repos/medmrf-10/opap-releases/releases?per_page=100';
-  const CACHE_KEY = 'opap_store_releases_cache_v2';
+  const CACHE_KEY = 'opap_store_releases_cache_v3';
 
   const APP_CATALOG = {
     musicop: {
@@ -33,14 +33,8 @@
       icon: 'icons/markop.svg',
       glow: 'rgba(234, 88, 12, 0.28)'
     },
-    filesop: {
-      order: 6,
-      title: 'مدير الملفات',
-      icon: 'icons/filesop.svg',
-      glow: 'rgba(217, 119, 6, 0.28)'
-    },
     fileop: {
-      order: 7,
+      order: 6,
       title: 'الملفات',
       icon: 'icons/fileop.svg',
       glow: 'rgba(37, 99, 235, 0.30)'
