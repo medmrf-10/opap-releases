@@ -1,20 +1,20 @@
-## `filesop v0.2.1` — ترقية الركائز الأربع لحزمة `opap`
+## `videoop v0.3.3` — ترقية الركائز الأربع لحزمة `opap`
 
 ### أبرز التحسينات في هذا الإصدار
 - **نواة `opap-kit` الموحّدة:** توحيد منظومة **الملاحظات والبلاغات (`OpapFeedback`)** داخل التطبيق بواجهة عربية RTL شفافة بدون حساب أو تتبّع.
 - **سجل أعطال محلي شفاف (خصوصية 100%):** التقاط أعطال Java/Kotlin + أعطال Native/JNI والـ ANR (عبر `ApplicationExitInfo` على Android 11+) مع تنقيح تلقائي لمسارات الملفات الشخصية وكلمات مرور الشبكة، مع إمكانية إرساله يدوياً بضغطة زر.
 - **بروتوكول الربط البيني الآمن `opap-link`:** صلاحية `com.opap.permission.OPAP_LINK` (`signature`-level) لمزامنة الثيم واللغة بدون أي عبء على الإقلاع البارد + أفعال الربط المباشر بين تطبيقات `opap`.
-- **إصلاح توجيه الصور إلى `galleryop`:** تصحيح المعرّف الحقيقي (`com.opap.gallery`) عبر سجل `OpapApps` الموحّد + التحقق البصري لـ 19 شاشة (شاملة شاشات الملاحظات وسجل الأعطال المحلي) + اجتياز Android 10 (API 29).
+- **ملفات ART Baseline Profiles + R8 `dexLayoutOptimization`:** دمج `androidx.profileinstaller:1.4.1` وملفات `baseline-prof.txt`/`startup-prof.txt` (`assets/dexopt/baseline.prof` بحجم 12958 بايت و`baseline.profm` بحجم 1879 بايت) لتسريع الإقلاع البارد والتمرير الأول بنسبة 15%–30% + استقبال مباشر من `galleryop` و`filesop`/`fileop` + أرشفة `mapping.txt` في المستودع الخاص + اجتياز اختبار Android 10 (API 29).
 - **التحقق الشامل:** اجتياز اختبارات الإجهاد + التحقق البصري على محاكي Android 14 (عربي RTL) بـ **0 أعطال** + التحقق من التوافق.
 
 ### التحديث التفاضلي الذكي (`OPAPDLT1`)
-- `arm64-v8a`: رقعة الدلتا أصغر بنسبة **56.4%** (تطابق بتّي 100% بعد إعادة البناء).
-- `universal`: رقعة الدلتا أصغر بنسبة **56.4%** (تطابق بتّي 100% بعد إعادة البناء).
+- `arm64-v8a`: رقعة الدلتا أصغر بنسبة **76.6%** (تطابق بتّي 100% بعد إعادة البناء).
+- `universal`: رقعة الدلتا أصغر بنسبة **92.5%** (تطابق بتّي 100% بعد إعادة البناء).
 
 ### بصمات التحقق `SHA-256`
 ```
-37b7352c2ef3783267068e52c041f093082be5c921db6954715258dc3df24bb3  filesop-0.2.1-arm64-v8a.apk
-37b7352c2ef3783267068e52c041f093082be5c921db6954715258dc3df24bb3  filesop-0.2.1-universal.apk
-84160e8970f7931a1979c867cd7d0b3506d83b1601ada7a06f862b25d8edc260  filesop-0.2.0_to_0.2.1-arm64-v8a.opap-patch
-080d3a1fbcfd076b2b633e7b05b2338290f421d1d2e2591dce0520a55d57b36d  filesop-0.2.0_to_0.2.1-universal.opap-patch
+21ce73d6f6f0d646ab980955ed09e12edd4c136adbdb58523d17c1ae7e8871c0  videoop-0.3.3-arm64-v8a.apk
+432c9c2873cfde89befc72fbb7993017da10ef578748066f452ed244c8758ddc  videoop-0.3.3-universal.apk
+ee77c6c6abceaba4bfc437f81b4c5e418319dd3e9556739e3f088ec85353ad4f  videoop-0.3.2_to_0.3.3-arm64-v8a.opap-patch
+79960e8034e0c86776bffc6a6e8e6cf3f8537fa159c9b7fafdec8ce0122d4db4  videoop-0.3.2_to_0.3.3-universal.opap-patch
 ```
