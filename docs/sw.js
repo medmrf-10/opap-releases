@@ -1,9 +1,9 @@
-const CACHE_NAME = 'opap-store-v15';
+const CACHE_NAME = 'opap-store-v16';
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css?v=15',
-  './app.js?v=15',
+  './styles.css?v=16',
+  './app.js?v=16',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-maskable-192.png',
@@ -14,7 +14,9 @@ const APP_SHELL = [
   './icons/galleryop.svg',
   './icons/pdfop.svg',
   './icons/markop.svg',
-  './icons/fileop.svg'
+  './icons/fileop.svg',
+  './icons/agentop.svg',
+  './icons/cutop.svg'
 ];
 
 self.addEventListener('install', (event) => {

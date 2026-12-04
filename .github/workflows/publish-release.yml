@@ -23,6 +23,20 @@ jobs:
         with:
           ref: ${{ inputs.tag || github.ref }}
 
+      - name: Reassemble chunked APKs if present
+        run: |
+          shopt -s nullglob
+          for first in staging/*.part.aa; do
+            target="${first%.part.aa}"
+            echo "Reassembling $target ..."
+            cat "${target}".part.* > "$target"
+            rm -f "${target}".part.*
+          done
+          if ls staging/*.sha256 >/dev/null 2>&1; then
+            (cd staging && sha256sum -c *.sha256)
+          fi
+          ls -lh staging/
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:

@@ -38,6 +38,18 @@
       title: 'الملفات',
       icon: 'icons/fileop.svg',
       glow: 'rgba(37, 99, 235, 0.30)'
+    },
+    agentop: {
+      order: 7,
+      title: 'الوكيل',
+      icon: 'icons/agentop.svg',
+      glow: 'rgba(124, 58, 237, 0.30)'
+    },
+    cutop: {
+      order: 8,
+      title: 'مونتاج',
+      icon: 'icons/cutop.svg',
+      glow: 'rgba(225, 29, 72, 0.30)'
     }
   };
 
