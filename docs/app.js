@@ -1,6 +1,6 @@
 (() => {
   const REPO_API = 'https://api.github.com/repos/medmrf-10/opap-releases/releases?per_page=100';
-  const CACHE_KEY = 'opap_store_latest_cache_v5';
+  const CACHE_KEY = 'opap_store_latest_cache_v6';
 
   const APP_CATALOG = {
     musicop: {
@@ -59,45 +59,45 @@
       accent: '#e11d48',
       glow: 'rgba(225, 29, 72, 0.32)'
     },
-    mindop: {
+    dailyop: {
       order: 9,
       title: 'يومياتي',
-      icon: 'icons/mindop.svg',
+      icon: 'icons/dailyop.svg',
       accent: '#0d9488',
       glow: 'rgba(13, 148, 136, 0.34)'
     },
-    transop: {
+    translatop: {
       order: 10,
       title: 'المترجم',
-      icon: 'icons/transop.svg',
+      icon: 'icons/translatop.svg',
       accent: '#0284c7',
       glow: 'rgba(2, 132, 199, 0.34)'
     },
-    clockop: {
+    alarmop: {
       order: 11,
-      title: 'الساعة',
-      icon: 'icons/clockop.svg',
+      title: 'المنبّه',
+      icon: 'icons/alarmop.svg',
       accent: '#ea580c',
       glow: 'rgba(234, 88, 12, 0.34)'
     },
-    essop: {
+    systemop: {
       order: 12,
       title: 'أدوات النظام',
-      icon: 'icons/essop.svg',
+      icon: 'icons/systemop.svg',
       accent: '#4f46e5',
       glow: 'rgba(79, 70, 229, 0.34)'
     },
-    cantaop: {
+    cleanop: {
       order: 13,
       title: 'منظّف التطبيقات',
-      icon: 'icons/cantaop.svg',
+      icon: 'icons/cleanop.svg',
       accent: '#059669',
       glow: 'rgba(5, 150, 105, 0.34)'
     },
-    calop: {
+    calendarop: {
       order: 14,
-      title: 'التقويم الهجري',
-      icon: 'icons/calop.svg',
+      title: 'التقويم',
+      icon: 'icons/calendarop.svg',
       accent: '#0f766e',
       glow: 'rgba(15, 118, 110, 0.34)'
     }

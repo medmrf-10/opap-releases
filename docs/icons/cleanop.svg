@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <defs>
-    <linearGradient id="cantaopBg" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="cleanopBg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#059669"/>
       <stop offset="100%" stop-color="#0f766e"/>
     </linearGradient>
   </defs>
-  <rect width="128" height="128" rx="30" fill="url(#cantaopBg)"/>
+  <rect width="128" height="128" rx="30" fill="url(#cleanopBg)"/>
   <path d="M64 24 L96 36 V62 C96 84 82 98 64 106 C46 98 32 84 32 62 V36 Z" fill="#ffffff" opacity="0.96"/>
   <path d="M51 64 L60 73 L79 53" stroke="#059669" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 </svg>

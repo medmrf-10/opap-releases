@@ -1,9 +1,9 @@
-const CACHE_NAME = 'opap-store-v18';
+const CACHE_NAME = 'opap-store-v19';
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css?v=18',
-  './app.js?v=18',
+  './styles.css?v=19',
+  './app.js?v=19',
   './manifest.webmanifest',
   './latest.json',
   './fonts/readex-pro-variable.woff2',
@@ -20,12 +20,12 @@ const APP_SHELL = [
   './icons/fileop.svg',
   './icons/agentop.svg',
   './icons/cutop.svg',
-  './icons/mindop.svg',
-  './icons/transop.svg',
-  './icons/clockop.svg',
-  './icons/essop.svg',
-  './icons/cantaop.svg',
-  './icons/calop.svg'
+  './icons/dailyop.svg',
+  './icons/translatop.svg',
+  './icons/alarmop.svg',
+  './icons/systemop.svg',
+  './icons/cleanop.svg',
+  './icons/calendarop.svg'
 ];
 
 self.addEventListener('install', (event) => {
