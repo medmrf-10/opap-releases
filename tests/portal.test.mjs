@@ -34,7 +34,8 @@ test("docs/latest.json and docs/v2/catalog.json have zero empty sha256 and zero 
   assert.equal(v2.v, 2);
   assert.ok(!("filesop" in latest.apps));
   assert.ok(!("filesop" in v2.apps));
-  assert.equal(Object.keys(v2.apps).length, 14);
+  assert.equal(Object.keys(v2.apps).length, 15);
+  assert.ok("storeop" in v2.apps);
 
   for (const [appKey, entry] of Object.entries(latest.apps)) {
     for (const slot of ["arm64", "universal", "deltaArm64"]) {
@@ -51,7 +52,7 @@ test("docs/latest.json and docs/v2/catalog.json have zero empty sha256 and zero 
   }
   assert.ok(!fs.existsSync(path.join(ROOT, "staging")), "Obsolete staging/ directory must be deleted");
   const cleanupScript = fs.readFileSync(path.join(ROOT, "scripts/cleanup-git-free.sh"), "utf8");
-  assert.match(cleanupScript, /--slurp\s+--jq\s+'add'/);
+  assert.match(cleanupScript, /--paginate\s+--slurp/);
   assert.doesNotMatch(cleanupScript, /opap-v3-wt/);
 });
 

@@ -15,7 +15,7 @@ fi
 TMP_RELEASES="$(mktemp)"
 trap 'rm -f "$TMP_RELEASES"' EXIT
 
-gh api --paginate "repos/medmrf-10/opap-releases/releases?per_page=100" --slurp --jq 'add' > "$TMP_RELEASES"
+gh api --paginate --slurp "repos/medmrf-10/opap-releases/releases?per_page=100" | python3 -c "import json,sys; print(json.dumps([x for page in json.load(sys.stdin) for x in page]))" > "$TMP_RELEASES"
 python3 "$OPAP_SCRIPT" \
   --input "$TMP_RELEASES" \
   --output "${REPO_DIR}/docs/latest.json" \
