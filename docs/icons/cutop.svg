@@ -1,22 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
   <defs>
-    <linearGradient id="cutopBg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#e11d48"/>
-      <stop offset="55%" stop-color="#9333ea"/>
-      <stop offset="100%" stop-color="#4f46e5"/>
+    <linearGradient id="cutop-bg" x1="10%" y1="5%" x2="90%" y2="95%">
+      <stop offset="0%" stop-color="#140A06"/>
+      <stop offset="100%" stop-color="#231209"/>
     </linearGradient>
-    <linearGradient id="cutopAccent" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="#fce7f3"/>
+    <radialGradient id="cutop-aura" cx="50%" cy="44%" r="48%">
+      <stop offset="0%" stop-color="#F97316" stop-opacity="0.34"/>
+      <stop offset="65%" stop-color="#F97316" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#F97316" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cutop-rim" x1="18%" y1="12%" x2="82%" y2="88%">
+      <stop offset="0%" stop-color="#FDBA74"/>
+      <stop offset="46%" stop-color="#F97316"/>
+      <stop offset="100%" stop-color="#7C2D12"/>
     </linearGradient>
+    <linearGradient id="cutop-stone" x1="22%" y1="18%" x2="78%" y2="82%">
+      <stop offset="0%" stop-color="#19232B"/>
+      <stop offset="55%" stop-color="#0C1116"/>
+      <stop offset="100%" stop-color="#06090C"/>
+    </linearGradient>
+    <linearGradient id="cutop-glyph" x1="20%" y1="15%" x2="80%" y2="88%">
+      <stop offset="0%" stop-color="#FFEDD5"/>
+      <stop offset="48%" stop-color="#F97316"/>
+      <stop offset="100%" stop-color="#C2410C"/>
+    </linearGradient>
+    <filter id="cutop-glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="1.8" stdDeviation="2.2" flood-color="#F97316" flood-opacity="0.45"/>
+    </filter>
+    <filter id="cutop-hexsh" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="3.5" stdDeviation="3.5" flood-color="#000000" flood-opacity="0.65"/>
+    </filter>
   </defs>
-  <rect width="128" height="128" rx="30" fill="url(#cutopBg)"/>
-  <g transform="translate(22, 24)">
-    <path d="M8 22 L76 12 L79 27 L11 37 Z" fill="url(#cutopAccent)" opacity="0.95"/>
-    <path d="M22 20 L31 18.7 L25 35 L16 36.3 Z" fill="#9333ea"/>
-    <path d="M44 16.8 L53 15.5 L47 31.8 L38 33.1 Z" fill="#9333ea"/>
-    <path d="M64 13.8 L73 12.5 L67 28.8 L58 30.1 Z" fill="#9333ea"/>
-    <rect x="10" y="34" width="66" height="44" rx="10" fill="url(#cutopAccent)"/>
-    <polygon points="36,46 36,66 54,56" fill="#be185d"/>
+  <rect width="108" height="108" fill="url(#cutop-bg)"/>
+  <path d="M0,0 L108,0 L108,52 L0,86 Z" fill="#FFFFFF" fill-opacity="0.045"/>
+  <rect width="108" height="108" fill="url(#cutop-aura)"/>
+  <g>
+    <path d="M54,23.5 L80.4,38.75 L80.4,69.25 L54,84.5 L27.6,69.25 L27.6,38.75 Z" fill="url(#cutop-rim)" filter="url(#cutop-hexsh)"/>
+    <path d="M54,27.8 L76.7,40.9 L76.7,67.1 L54,80.2 L31.3,67.1 L31.3,40.9 Z" fill="url(#cutop-stone)"/>
+    <path d="M54,27.8 L76.7,40.9 L54,53.5 L31.3,40.9 Z" fill="#FFFFFF" fill-opacity="0.09"/>
+    <path d="M76.7,40.9 L76.7,67.1 L54,80.2 L54,53.5 Z" fill="#000000" fill-opacity="0.18"/>
+    <path d="M28.2,39.2 L54,24.2 L79.8,39.2" fill="none" stroke="#FFFFFF" stroke-opacity="0.38" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M45.5,61.5 L67.8,41.8 C69.2,40.6 70.6,42.2 69.5,43.8 L51.8,63.2 Z" fill="url(#cutop-glyph)" filter="url(#cutop-glow)"/>
+    <path d="M45.5,46.5 L67.8,66.2 C69.2,67.4 70.6,65.8 69.5,64.2 L51.8,44.8 Z" fill="url(#cutop-glyph)" filter="url(#cutop-glow)"/>
+    <path d="M55.0,53.0 L68.0,41.8 L69.2,43.2 L57.5,55.4 Z" fill="#FFEDD5" fill-opacity="0.93"/>
+    <path d="M43.5,38.8 C47.1,38.8 50.0,41.7 50.0,45.3 C50.0,48.9 47.1,51.8 43.5,51.8 C39.9,51.8 37.0,48.9 37.0,45.3 C37.0,41.7 39.9,38.8 43.5,38.8 Z" fill="url(#cutop-glyph)" filter="url(#cutop-glow)"/>
+    <path d="M43.5,42.0 C45.3,42.0 46.8,43.5 46.8,45.3 C46.8,47.1 45.3,48.6 43.5,48.6 C41.7,48.6 40.2,47.1 40.2,45.3 C40.2,43.5 41.7,42.0 43.5,42.0 Z" fill="#0A0F14" fill-opacity="0.90"/>
+    <path d="M43.5,56.2 C47.1,56.2 50.0,59.1 50.0,62.7 C50.0,66.3 47.1,69.2 43.5,69.2 C39.9,69.2 37.0,66.3 37.0,62.7 C37.0,59.1 39.9,56.2 43.5,56.2 Z" fill="url(#cutop-glyph)" filter="url(#cutop-glow)"/>
+    <path d="M43.5,59.4 C45.3,59.4 46.8,60.9 46.8,62.7 C46.8,64.5 45.3,66.0 43.5,66.0 C41.7,66.0 40.2,64.5 40.2,62.7 C40.2,60.9 41.7,59.4 43.5,59.4 Z" fill="#0A0F14" fill-opacity="0.90"/>
+    <path d="M55.0,51.6 L57.4,54.0 L55.0,56.4 L52.6,54.0 Z" fill="#FFEDD5" fill-opacity="0.93"/>
   </g>
 </svg>
