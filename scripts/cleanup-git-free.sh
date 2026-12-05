@@ -21,4 +21,43 @@ python3 "$OPAP_SCRIPT" \
   --output "${REPO_DIR}/docs/latest.json" \
   --output-v2 "${REPO_DIR}/docs/v2/catalog.json"
 
+# Keep compact legacy releases.json synchronized for pre-v3.0 installed clients
+# (APK assets only — excludes OPAPDL15 XZ patches incompatible with legacy OPAPDLT1 patchers)
+python3 - "$TMP_RELEASES" "${REPO_DIR}/docs/releases.json" << 'PY'
+import json, pathlib, sys
+raw = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+out = []
+for rel in raw:
+    if rel.get("draft") or rel.get("prerelease"):
+        continue
+    tag = str(rel.get("tag_name") or "")
+    if not tag or tag.lower().startswith("filesop-"):
+        continue
+    assets = [
+        {
+            "name": a.get("name", ""),
+            "browser_download_url": a.get("browser_download_url", ""),
+            "size": a.get("size", 0),
+            "content_type": a.get("content_type", ""),
+        }
+        for a in (rel.get("assets") or [])
+        if str(a.get("name") or "").lower().endswith(".apk")
+    ]
+    if not assets:
+        continue
+    out.append({
+        "tag_name": tag,
+        "name": rel.get("name") or tag,
+        "draft": False,
+        "prerelease": False,
+        "published_at": rel.get("published_at") or "",
+        "html_url": rel.get("html_url") or "",
+        "body": rel.get("body") or "",
+        "assets": assets,
+    })
+dest = pathlib.Path(sys.argv[2])
+dest.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+print(f"Wrote legacy {dest} ({dest.stat().st_size:,}B, {len(out)} releases)")
+PY
+
 echo "Git-Free catalog refresh succeeded (zero binary assets committed)."
