@@ -34,8 +34,9 @@ test("docs/latest.json and docs/v2/catalog.json have zero empty sha256 and zero 
   assert.equal(v2.v, 2);
   assert.ok(!("filesop" in latest.apps));
   assert.ok(!("filesop" in v2.apps));
-  assert.equal(Object.keys(v2.apps).length, 15);
+  assert.equal(Object.keys(v2.apps).length, 16);
   assert.ok("storeop" in v2.apps);
+  assert.ok("darsop" in v2.apps);
 
   for (const [appKey, entry] of Object.entries(latest.apps)) {
     for (const slot of ["arm64", "universal", "deltaArm64"]) {
@@ -56,14 +57,15 @@ test("docs/latest.json and docs/v2/catalog.json have zero empty sha256 and zero 
   assert.doesNotMatch(cleanupScript, /opap-v3-wt/);
 });
 
-test("app.js normalizes v2/catalog.json & latest.json, includes storeop + 14 apps, strips filesop & empty sha256", () => {
+test("app.js normalizes v2/catalog.json & latest.json, includes storeop + 15 apps, strips filesop & empty sha256", () => {
   const code = fs.readFileSync(path.join(DOCS, "app.js"), "utf8");
   const sandbox = { globalThis: {} };
   vm.runInNewContext(code, sandbox);
   const api = sandbox.globalThis.__opapPortal;
   assert.ok(api, "__opapPortal helpers should be exported");
-  assert.equal(Object.keys(api.APP_CATALOG).length, 14);
+  assert.equal(Object.keys(api.APP_CATALOG).length, 15);
   assert.ok(api.VALID_KEYS.has("storeop"));
+  assert.ok(api.VALID_KEYS.has("darsop"));
   assert.ok(!api.VALID_KEYS.has("filesop"));
 
   const sha = "a".repeat(64);
