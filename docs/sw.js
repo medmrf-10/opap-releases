@@ -1,5 +1,5 @@
-const CACHE_NAME = 'opap-store-v24';
-const APPS = ['musicop','videoop','galleryop','pdfop','markop','fileop','agentop','cutop','dailyop','translatop','alarmop','systemop','cleanop','calendarop','darsop','aluop'];
+const CACHE_NAME = 'opap-store-v25';
+const APPS = ['musicop','videoop','galleryop','pdfop','markop','fileop','agentop','cutop','dailyop','translatop','alarmop','systemop','cleanop','calendarop','darsop','aluop','warch'];
 const APP_SHELL = [
   './','./index.html','./styles.css','./app.js','./manifest.webmanifest','./v2/catalog.json','./latest.json',
   './fonts/readex-pro-variable.woff2','./icons/store.svg','./icons/icon-192.png','./icons/icon-maskable-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png',
