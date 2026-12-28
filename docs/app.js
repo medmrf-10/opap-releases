@@ -1,5 +1,5 @@
 (() => {
-  const CACHE_KEY = 'opap_store_catalog_v21';
+  const CACHE_KEY = 'opap_store_catalog_v22';
   const SHA64_RE = /^[0-9a-f]{64}$/i;
   const STOREOP_META = {
     key: 'storeop',
@@ -23,7 +23,8 @@
     ['systemop', 'أدوات النظام', '#4f46e5'],
     ['cleanop', 'منظّف التطبيقات', '#059669'],
     ['calendarop', 'التقويم', '#0f766e'],
-    ['darsop', 'إلقاء', '#d8a35d']
+    ['darsop', 'إلقاء', '#d8a35d'],
+    ['aluop', 'ورشة الألمنيوم', '#5b9bd5']
   ];
   const APP_CATALOG = Object.fromEntries(
     APP_ROWS.map(([k, title, accent], i) => [k, { order: i + 1, title, icon: `icons/${k}.svg`, accent }])
