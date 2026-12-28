@@ -1,5 +1,5 @@
 (() => {
-  const CACHE_KEY = 'opap_store_catalog_v23';
+  const CACHE_KEY = 'opap_store_catalog_v24';
   const SHA64_RE = /^[0-9a-f]{64}$/i;
   const STOREOP_META = {
     key: 'storeop',
