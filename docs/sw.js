@@ -1,4 +1,4 @@
-const CACHE_NAME = 'opap-store-v33';
+const CACHE_NAME = 'opap-store-v34';
 const APPS = ['musicop','videoop','galleryop','pdfop','markop','fileop','agentop','cutop','dailyop','translatop','alarmop','systemop','cleanop','calendarop','darsop','aluop','warch'];
 const APP_SHELL = [
   './','./index.html','./styles.css','./app.js','./manifest.webmanifest','./v2/catalog.json','./latest.json',
